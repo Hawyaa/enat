@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FaShieldAlt, FaSignInAlt, FaUserPlus } from 'react-icons/fa';
 import { SupportRole } from '@/lib/caseTypes';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const PARTNER_TEST_ACCOUNTS = [
   {
@@ -29,6 +30,7 @@ const PARTNER_TEST_ACCOUNTS = [
 ];
 
 export default function OrgLoginPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>('login');
 
@@ -105,10 +107,10 @@ export default function OrgLoginPage() {
           </span>
           <div>
             <h1 className="text-xl md:text-2xl font-black text-gray-900">
-              Organization Access
+              {t('org_login.title')}
             </h1>
             <p className="text-xs md:text-sm text-gray-600">
-              Only verified partner organizations can access Org Portal.
+              {t('org_login.subtitle')}
             </p>
           </div>
         </div>
@@ -127,7 +129,7 @@ export default function OrgLoginPage() {
             }`}
           >
             <FaSignInAlt className="w-3.5 h-3.5" />
-            <span>Sign In</span>
+            <span>{t('org_login.tab_signin')}</span>
           </button>
           <button
             type="button"
@@ -142,7 +144,7 @@ export default function OrgLoginPage() {
             }`}
           >
             <FaUserPlus className="w-3.5 h-3.5" />
-            <span>Register Org</span>
+            <span>{t('org_login.tab_register')}</span>
           </button>
         </div>
 
@@ -157,26 +159,26 @@ export default function OrgLoginPage() {
             <form onSubmit={handleLogin} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-bold text-gray-700">
-                  Organization Email
+                  {t('org_login.email_label')}
                 </span>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="organization@alewlsh.org"
+                  placeholder={t('org_login.email_ph')}
                   className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900 focus:outline-none focus:border-purple-600"
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-bold text-gray-700">Password</span>
+                <span className="text-xs font-bold text-gray-700">{t('org_login.password_label')}</span>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your organization password"
+                  placeholder={t('org_login.password_ph')}
                   className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900 focus:outline-none focus:border-purple-600"
                 />
               </label>
@@ -186,13 +188,13 @@ export default function OrgLoginPage() {
                 disabled={submitting}
                 className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-md hover:opacity-95 disabled:opacity-60"
               >
-                {submitting ? 'Signing in...' : 'Sign In to Org Portal'}
+                {submitting ? t('org_login.signing_in') : t('org_login.signin_btn')}
               </button>
             </form>
 
             <div className="pt-4 border-t border-purple-100 flex flex-col gap-2">
               <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                Verified partner accounts (click to fill)
+                {t('org_login.demo_heading')}
               </span>
               <div className="flex flex-col gap-1.5">
                 {PARTNER_TEST_ACCOUNTS.map((acc) => (
@@ -221,7 +223,7 @@ export default function OrgLoginPage() {
               required
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
-              placeholder="Organization name"
+              placeholder={t('org_login.reg_name_ph')}
               className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900"
             />
             <input
@@ -229,7 +231,7 @@ export default function OrgLoginPage() {
               required
               value={regEmail}
               onChange={(e) => setRegEmail(e.target.value)}
-              placeholder="Organization email"
+              placeholder={t('org_login.reg_email_ph')}
               className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900"
             />
             <input
@@ -238,25 +240,25 @@ export default function OrgLoginPage() {
               minLength={6}
               value={regPassword}
               onChange={(e) => setRegPassword(e.target.value)}
-              placeholder="Create password (min 6 characters)"
+              placeholder={t('org_login.reg_pass_ph')}
               className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900"
             />
             <input
               type="text"
               value={regArea}
               onChange={(e) => setRegArea(e.target.value)}
-              placeholder="Service area (e.g. Bole, Addis Ababa)"
+              placeholder={t('org_login.reg_area_ph')}
               className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900"
             />
             <input
               type="text"
               value={regDesc}
               onChange={(e) => setRegDesc(e.target.value)}
-              placeholder="Short description of services"
+              placeholder={t('org_login.reg_desc_ph')}
               className="px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900"
             />
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-bold text-gray-700 mr-1">Roles:</span>
+              <span className="text-xs font-bold text-gray-700 mr-1">{t('org_login.roles_label')}</span>
               {(['shelter', 'medical', 'legal', 'counseling'] as SupportRole[]).map(
                 (role) => {
                   const checked = regRoles.includes(role);
@@ -273,13 +275,13 @@ export default function OrgLoginPage() {
                             : [...prev, role]
                         )
                       }
-                      className={`px-3 py-1 rounded-full text-xs font-bold capitalize border ${
+                      className={`px-3 py-1 rounded-full text-xs font-bold border ${
                         checked
                           ? 'bg-purple-700 text-white border-purple-700'
                           : 'bg-purple-50 text-gray-700 border-purple-200'
                       }`}
                     >
-                      {role}
+                      {t(`report.role_${role}`)}
                     </button>
                   );
                 }
@@ -290,7 +292,7 @@ export default function OrgLoginPage() {
               disabled={submitting}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-md hover:opacity-95 disabled:opacity-60 mt-1"
             >
-              {submitting ? 'Registering...' : 'Register Organization'}
+              {submitting ? t('org_login.registering') : t('org_login.register_btn')}
             </button>
           </form>
         )}

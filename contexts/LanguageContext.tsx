@@ -26,23 +26,34 @@ const translations: { [lang in Language]: TranslationObject } = {
 };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  // ✅ FIX: Check if window exists before accessing localStorage
-  const [language, setLanguage] = useState<Language>(() => {
-    if (typeof window !== 'undefined') {
-      const savedLanguage = localStorage.getItem('language') as Language;
-      if (savedLanguage && (savedLanguage === 'en' || savedLanguage === 'am' || savedLanguage === 'om')) {
-        return savedLanguage;
-      }
-    }
-    return 'en'; // Default fallback for server-side rendering
-  });
+  // Always start with 'en' during SSR and initial client hydration to avoid
+  // hydration mismatches across translated pages, then restore saved choice.
+  const [language, setLanguageState] = useState<Language>('en');
 
-  // useEffect is already safe because it ONLY runs in the browser
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('language', language);
+      const savedLanguage = localStorage.getItem('language') as Language | null;
+      if (savedLanguage === 'en' || savedLanguage === 'am' || savedLanguage === 'om') {
+        setLanguageState(savedLanguage);
+      }
     }
+  }, []);
+
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('language', lang);
+    }
+  };
+
+  useEffect(() => {
     document.documentElement.lang = language;
+    const titles: Record<Language, string> = {
+      en: 'Kelela — Safe Shelter & Protection',
+      am: 'ከለላ — ጥበቃ፣ መጠለያ እና ደህንነት',
+      om: 'Kelela — Eegumsa, Dahoo fi Deeggarsa Nagaa',
+    };
+    document.title = titles[language];
   }, [language]);
 
   const t = (key: string): string => {

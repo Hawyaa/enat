@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   FaCheckCircle,
   FaLock,
@@ -23,6 +24,7 @@ import {
 const ALL_CATEGORIES = Object.keys(RESOURCE_CATEGORY_LABELS) as ResourceCategory[];
 
 export default function ResourcesDirectoryPage() {
+  const { t } = useLanguage();
   const [resources, setResources] = useState<SupportResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [offlineMode, setOfflineMode] = useState(false);
@@ -81,17 +83,17 @@ export default function ResourcesDirectoryPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
               <FaShieldAlt className="w-3 h-3" />
-              <span>Verified Support Directory</span>
+              <span>{t('resources_page.badge')}</span>
             </span>
             <h1 className="text-3xl font-black text-gray-900">
-              Verified Support Resources
+              {t('resources_page.title')}
             </h1>
             <p className="text-sm md:text-base text-gray-600 mt-1">
-              Trusted psychological, medical, legal, shelter, community, and government support services.
+              {t('resources_page.subtitle')}
             </p>
             {offlineMode && (
               <span className="inline-block mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-                Offline copy — saved on your device
+                {t('resources_page.offline_badge')}
               </span>
             )}
           </div>
@@ -102,7 +104,7 @@ export default function ResourcesDirectoryPage() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold shadow-sm hover:opacity-95"
             >
               <FaCog className="w-3.5 h-3.5" />
-              <span>Manage Resources</span>
+              <span>{t('org_portal.manage_resources')}</span>
             </Link>
           )}
         </div>
@@ -115,7 +117,7 @@ export default function ResourcesDirectoryPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search organizations, services, or areas..."
+              placeholder={t('resources_page.search_placeholder')}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900 focus:outline-none focus:border-purple-500"
             />
           </div>
@@ -130,7 +132,7 @@ export default function ResourcesDirectoryPage() {
                   : 'bg-purple-50 text-gray-700 border border-purple-200'
               }`}
             >
-              All ({resources.length})
+              {t('resources_page.all_categories')} ({resources.length})
             </button>
             {ALL_CATEGORIES.map((cat) => (
               <button
@@ -143,7 +145,7 @@ export default function ResourcesDirectoryPage() {
                     : 'bg-purple-50 text-gray-700 border border-purple-200'
                 }`}
               >
-                {RESOURCE_CATEGORY_LABELS[cat]}
+                {t(`resources_page.cat_${cat}`)}
               </button>
             ))}
           </div>
@@ -151,11 +153,11 @@ export default function ResourcesDirectoryPage() {
 
         {loading ? (
           <div className="bg-white rounded-2xl p-8 text-center text-sm text-gray-500 border border-purple-100">
-            Loading verified resources...
+            {t('resources_page.loading')}
           </div>
         ) : filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-8 text-center text-sm text-gray-500 border border-purple-100">
-            No verified resources match your filter.
+            {t('resources_page.empty')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -168,7 +170,7 @@ export default function ResourcesDirectoryPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-bold uppercase text-purple-700">
-                        {RESOURCE_CATEGORY_LABELS[r.category]}
+                        {t(`resources_page.cat_${r.category}`)}
                       </span>
                       <h2 className="text-lg font-bold text-gray-900">
                         {r.organizationName}
@@ -176,23 +178,23 @@ export default function ResourcesDirectoryPage() {
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
                       <FaCheckCircle className="w-3 h-3" />
-                      <span>Verified</span>
+                      <span>{t('resources_page.verified_badge')}</span>
                     </span>
                   </div>
 
                   <p className="text-sm text-gray-800">
-                    <strong>Contact:</strong> {r.contactInfo}
+                    <strong>{t('resources_page.contact_label')}</strong> {r.contactInfo}
                   </p>
                   <p className="text-sm text-gray-700 flex items-center gap-1.5">
                     {r.confidentialLocation && (
                       <FaLock className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                     )}
                     <span>
-                      <strong>Location:</strong> {r.location}
+                      <strong>{t('resources_page.location_label')}</strong> {r.location}
                     </span>
                   </p>
                   <p className="text-xs text-gray-600">
-                    <strong>Eligibility:</strong> {r.eligibility}
+                    <strong>{t('resources_page.eligibility_label')}</strong> {r.eligibility}
                   </p>
 
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -208,8 +210,8 @@ export default function ResourcesDirectoryPage() {
                 </div>
 
                 <div className="pt-3 border-t border-purple-100 text-[11px] text-gray-500 flex flex-wrap justify-between gap-2">
-                  <span>Source: {r.sourceOfInfo}</span>
-                  <span>Last verified: {r.lastVerifiedDate}</span>
+                  <span>{t('resources_page.source_label')} {r.sourceOfInfo}</span>
+                  <span>{t('resources_page.verified_date_label')} {r.lastVerifiedDate}</span>
                 </div>
               </article>
             ))}

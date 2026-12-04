@@ -7,8 +7,8 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 const nunito = Nunito({ subsets: ['latin'], weight: ['400', '700'] });
 
 export const metadata: Metadata = {
-  title: "Kelela - I am here for you",
-  description: "By Ye'ti Team",
+  title: "Kelela — Safe Shelter & Protection",
+  description: "Protection, safe shelter, and confidential support for survivors.",
   manifest: "/manifest.webmanifest",
 };
 

@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { FaLock, FaSignInAlt, FaArrowLeft } from 'react-icons/fa';
 import ResourceManager from '@/app/components/ResourceManager';
 import { VerifiedOrganization } from '@/lib/caseTypes';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function AdminResourcesPage() {
+  const { t } = useLanguage();
   const [authChecked, setAuthChecked] = useState(false);
   const [adminOrg, setAdminOrg] = useState<VerifiedOrganization | null>(null);
 
@@ -21,7 +23,7 @@ export default function AdminResourcesPage() {
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-purple-50 py-16 text-center text-sm text-purple-700 font-semibold">
-        Checking administrator session...
+        {t('common.loading')}
       </div>
     );
   }
@@ -34,17 +36,17 @@ export default function AdminResourcesPage() {
             <FaLock className="w-5 h-5" />
           </span>
           <h1 className="text-xl font-bold text-gray-900">
-            Admin Authorization Required
+            {t('admin_resources.login_required_title')}
           </h1>
           <p className="text-sm text-gray-600">
-            Please log in with a verified organization/admin account to add, edit, verify, or remove resources.
+            {t('admin_resources.login_required_desc')}
           </p>
           <Link
             href="/org-login"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-sm"
           >
             <FaSignInAlt className="w-4 h-4" />
-            <span>Sign In</span>
+            <span>{t('admin_resources.go_login')}</span>
           </Link>
         </div>
       </div>
@@ -57,10 +59,10 @@ export default function AdminResourcesPage() {
         <header className="bg-white rounded-3xl p-5 border border-purple-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-black text-gray-900">
-              Manage Support Services
+              {t('admin_resources.title')}
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              Signed in as <strong>{adminOrg.name}</strong>
+              {t('admin_resources.signed_in_as')} <strong>{adminOrg.name}</strong>
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -69,13 +71,13 @@ export default function AdminResourcesPage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-800 hover:bg-purple-50"
             >
               <FaArrowLeft className="w-3 h-3" />
-              <span>Public List</span>
+              <span>{t('admin_resources.public_directory')}</span>
             </Link>
             <Link
               href="/organization-portal"
               className="px-3.5 py-2 rounded-xl bg-purple-100 text-xs font-bold text-purple-900 hover:bg-purple-200"
             >
-              Org Portal
+              {t('admin_resources.org_portal')}
             </Link>
           </div>
         </header>

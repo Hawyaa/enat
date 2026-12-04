@@ -23,17 +23,12 @@ import {
 } from '@/lib/caseTypes';
 import { stripFileMetadata } from '@/utils/stripMetadata';
 import { queueOfflineReport } from '@/lib/offlineSupport';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type DoorId = 'story' | 'proof';
 
-const ROLE_LABELS: Record<SupportRole, string> = {
-  shelter: 'Safe Shelter',
-  medical: 'Medical Care',
-  legal: 'Legal Aid',
-  counseling: 'Counseling',
-};
-
 function ReportPageContent() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const fromSos = searchParams.get('from') === 'sos';
 
@@ -203,7 +198,7 @@ function ReportPageContent() {
 
   const handleOrganizeCase = async () => {
     if (!story.trim()) {
-      setErrorMsg('Please write or record what happened so AI can organize your case.');
+      setErrorMsg(t('report.err_empty'));
       return;
     }
     setErrorMsg(null);
@@ -212,9 +207,7 @@ function ReportPageContent() {
     try {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         queueOfflineReport({ story, area, timeframe, evidence });
-        setOfflineQueuedNotice(
-          'No internet right now — your report is saved safely on your device and will send automatically when internet returns. If in immediate danger, call 991 or 7755.'
-        );
+        setOfflineQueuedNotice(t('report.offline_queued'));
         return;
       }
 
@@ -224,7 +217,7 @@ function ReportPageContent() {
         body: JSON.stringify({ story, area, timeframe, evidence }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to create case');
+      if (!res.ok) throw new Error(data.error || t('report.err_failed'));
       setCreatedCase(data.case);
       setTimeout(() => {
         document
@@ -233,9 +226,7 @@ function ReportPageContent() {
       }, 100);
     } catch {
       queueOfflineReport({ story, area, timeframe, evidence });
-      setOfflineQueuedNotice(
-        'Saved safely on your device because connection failed. It will send automatically as soon as internet comes back. For immediate help, dial 991 or 7755.'
-      );
+      setOfflineQueuedNotice(t('report.offline_queued'));
     } finally {
       setIsOrganizing(false);
     }
@@ -259,17 +250,16 @@ function ReportPageContent() {
         <div className="flex flex-col gap-2">
           <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold">
             <FaEyeSlash className="w-3.5 h-3.5" />
-            <span>No login · No name</span>
+            <span>{t('report.badge')}</span>
           </span>
           <h1 className="text-3xl md:text-4xl font-black text-gray-900">
-            Start a case
+            {t('report.title')}
           </h1>
         </div>
 
         {sosBannerVisible && (
           <div className="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm">
-            Your SOS details were loaded safely. Add anything else below and click{' '}
-            <strong>Get Case Code</strong>.
+            {t('report.sos_loaded')}
           </div>
         )}
 
@@ -288,8 +278,8 @@ function ReportPageContent() {
               <FaMicrophone className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-gray-900">Tell my story</h2>
-              <p className="text-xs text-gray-600">Voice or text</p>
+              <h2 className="text-base font-bold text-gray-900">{t('report.door_story_title')}</h2>
+              <p className="text-xs text-gray-600">{t('report.door_story_desc')}</p>
             </div>
           </button>
 
@@ -309,8 +299,8 @@ function ReportPageContent() {
               <FaFileUpload className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-gray-900">Save proof</h2>
-              <p className="text-xs text-gray-600">Upload files safely</p>
+              <h2 className="text-base font-bold text-gray-900">{t('report.door_proof_title')}</h2>
+              <p className="text-xs text-gray-600">{t('report.door_proof_desc')}</p>
             </div>
           </button>
         </section>
@@ -318,7 +308,7 @@ function ReportPageContent() {
         {/* Focused Input Card */}
         <section className="bg-white rounded-3xl p-6 md:p-8 border border-purple-100 shadow-sm flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-gray-900">What happened?</h2>
+            <h2 className="text-base font-bold text-gray-900">{t('report.what_happened')}</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -332,12 +322,12 @@ function ReportPageContent() {
                 {isRecording ? (
                   <>
                     <FaStop className="w-3.5 h-3.5" />
-                    <span>Stop</span>
+                    <span>{t('report.stop')}</span>
                   </>
                 ) : (
                   <>
                     <FaMicrophone className="w-3.5 h-3.5" />
-                    <span>Record</span>
+                    <span>{t('report.record')}</span>
                   </>
                 )}
               </button>
@@ -356,14 +346,14 @@ function ReportPageContent() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-gray-800 hover:bg-purple-100"
               >
                 <FaPaperclip className="w-3.5 h-3.5" />
-                <span>Add proof ({evidence.length})</span>
+                <span>{t('report.add_proof')} ({evidence.length})</span>
               </button>
             </div>
           </div>
 
           {isTranscribing && (
             <p className="text-xs font-medium text-purple-700 bg-purple-50 px-3 py-2 rounded-lg">
-              Transcribing your voice note...
+              {t('report.loading')}
             </p>
           )}
 
@@ -371,7 +361,7 @@ function ReportPageContent() {
             rows={4}
             value={story}
             onChange={(e) => setStory(e.target.value)}
-            placeholder="Write or record in your own words (Amharic, Afaan Oromo, or English). AI will organize it privately for you..."
+            placeholder={t('report.story_placeholder')}
             className="w-full rounded-2xl bg-purple-50/40 border border-purple-200 p-4 text-sm md:text-base text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-100"
           />
 
@@ -381,8 +371,8 @@ function ReportPageContent() {
                 type="text"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                placeholder="Approximate area (optional)"
-                aria-label="Approximate area"
+                placeholder={t('report.area_placeholder')}
+                aria-label={t('report.area_placeholder')}
                 className="flex-1 px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs md:text-sm text-gray-900 focus:outline-none focus:border-purple-500"
               />
               <button
@@ -391,20 +381,20 @@ function ReportPageContent() {
                 disabled={detectingArea}
                 className="px-3 py-2 rounded-xl bg-purple-50 border border-purple-200 text-xs font-semibold text-purple-700 hover:bg-purple-100 shrink-0"
               >
-                {detectingArea ? '...' : 'Detect'}
+                {detectingArea ? t('report.detecting_area') : t('report.detect_area')}
               </button>
             </div>
 
             <select
               value={timeframe}
               onChange={(e) => setTimeframe(e.target.value as IncidentTimeframe)}
-              aria-label="When did this happen"
+              aria-label={t('report.timeframe_label')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs md:text-sm text-gray-900 focus:outline-none focus:border-purple-500"
             >
-              <option value="within_24h">Within the last 24 hours</option>
-              <option value="within_72h">Within 72 hours</option>
-              <option value="earlier_week">Earlier this week</option>
-              <option value="ongoing">Ongoing / repeated</option>
+              <option value="within_24h">{t('report.timeframe_today')}</option>
+              <option value="within_72h">{t('report.timeframe_week')}</option>
+              <option value="earlier_week">{t('report.timeframe_earlier')}</option>
+              <option value="ongoing">{t('report.timeframe_now')}</option>
             </select>
           </div>
 
@@ -462,13 +452,13 @@ function ReportPageContent() {
                   href="tel:991"
                   className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold"
                 >
-                  Call 991
+                  {t('offline_banner.call_991')}
                 </a>
                 <a
                   href="tel:7755"
                   className="px-3 py-1 rounded-lg bg-purple-700 text-white font-bold"
                 >
-                  Helpline 7755
+                  {t('offline_banner.helpline_7755')}
                 </a>
               </div>
             </div>
@@ -476,7 +466,7 @@ function ReportPageContent() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-xs text-gray-600">
-              AI organizes your story · 100% anonymous
+              {t('report.badge')}
             </span>
             <button
               type="button"
@@ -484,7 +474,7 @@ function ReportPageContent() {
               disabled={isOrganizing}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-sm hover:opacity-95 disabled:opacity-60"
             >
-              <span>{isOrganizing ? 'Organizing...' : 'Get Case Code'}</span>
+              <span>{isOrganizing ? t('report.organizing_btn') : t('report.submit_btn')}</span>
               <FaArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -504,10 +494,10 @@ function ReportPageContent() {
               </div>
               <div>
                 <p className="text-base font-bold text-gray-900">
-                  Save this code to come back.
+                  {t('report.save_code_title')}
                 </p>
                 <p className="text-xs text-gray-600">
-                  This is your only key—no account needed.
+                  {t('report.save_code_desc')}
                 </p>
               </div>
             </div>
@@ -520,13 +510,13 @@ function ReportPageContent() {
                 className="px-4 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-sm font-bold text-purple-700 disabled:opacity-40 inline-flex items-center gap-1.5"
               >
                 {copiedCode && <FaCheck className="w-3.5 h-3.5 text-emerald-600" />}
-                <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                <span>{copiedCode ? t('report.copied') : t('report.copy')}</span>
               </button>
               <Link
                 href="/my-case"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-sm hover:opacity-95"
               >
-                <span>Open My Case</span>
+                <span>{t('report.open_my_case')}</span>
                 <FaArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -544,12 +534,16 @@ function ReportPageContent() {
                       : 'bg-emerald-100 text-emerald-800'
                   }`}
                 >
-                  {createdCase.urgency}
+                  {createdCase.urgency === 'urgent'
+                    ? t('report.urgency_urgent')
+                    : createdCase.urgency === 'rising'
+                    ? t('report.urgency_rising')
+                    : t('report.urgency_stable')}
                 </span>
                 {createdCase.ai.evidenceWindow72h && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
                     <FaClock className="w-3 h-3" />
-                    72h evidence window
+                    {t('report.evidence_72h')}
                   </span>
                 )}
                 {createdCase.roles.map((r) => (
@@ -557,22 +551,22 @@ function ReportPageContent() {
                     key={r}
                     className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold"
                   >
-                    {ROLE_LABELS[r]}
+                    {t(`report.role_${r}`)}
                   </span>
                 ))}
               </div>
               <p>
-                <strong className="text-gray-900">AI Summary:</strong>{' '}
+                <strong className="text-gray-900">{t('report.ai_summary')}</strong>{' '}
                 {createdCase.ai.redactedSummary}
               </p>
               <p>
-                <strong className="text-gray-900">Next step:</strong>{' '}
+                <strong className="text-gray-900">{t('report.next_step')}</strong>{' '}
                 {createdCase.ai.nextOneStep}
               </p>
               {matchedOrgs.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <span className="text-xs font-semibold text-gray-600">
-                    Matched verified orgs:
+                    {t('report.matched_orgs')}
                   </span>
                   {matchedOrgs.map((org) => (
                     <span

@@ -22,6 +22,7 @@ import {
 } from 'react-icons/fa';
 import { SupportResource } from '@/lib/resourceTypes';
 import { buildOfflineAssistantReply } from '@/lib/offlineSupport';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type AssistantLang = 'en' | 'am' | 'om';
 
@@ -57,13 +58,14 @@ const PLACEHOLDERS: Record<AssistantLang, string> = {
 };
 
 export default function SurvivorAssistant() {
+  const { language: appLanguage, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [language, setLanguage] = useState<AssistantLang>('en');
+  const [language, setLanguage] = useState<AssistantLang>(appLanguage);
   const [messages, setMessages] = useState<AssistantMessage[]>([
     {
       id: 'opening',
       role: 'assistant',
-      content: OPENING_MESSAGES.en,
+      content: OPENING_MESSAGES[appLanguage],
     },
   ]);
 
@@ -223,6 +225,11 @@ export default function SurvivorAssistant() {
       return prev;
     });
   };
+
+  useEffect(() => {
+    handleLanguageChange(appLanguage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appLanguage]);
 
   const sendMessageText = async (
     textToSend: string,
@@ -598,7 +605,7 @@ export default function SurvivorAssistant() {
           className="fixed bottom-6 right-5 z-40 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-sm shadow-2xl border-2 border-white/70 hover:shadow-purple-500/40 transition-all"
         >
           <FaComments className="w-4 h-4 shrink-0" />
-          <span>AI Survivor Assistant</span>
+          <span>{t('assistant_ui.open_btn')}</span>
         </motion.button>
       )}
 
@@ -607,7 +614,7 @@ export default function SurvivorAssistant() {
         {isOpen && (
           <motion.section
             role="dialog"
-            aria-label="AI Survivor Assistant"
+            aria-label={t('assistant_ui.title')}
             initial={{ opacity: 0, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.97 }}
@@ -622,10 +629,10 @@ export default function SurvivorAssistant() {
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-sm font-bold truncate">
-                    AI Survivor Assistant
+                    {t('assistant_ui.title')}
                   </h2>
                   <p className="text-[11px] text-purple-100 truncate">
-                    Private · Verified resources · Voice &amp; text
+                    {t('assistant_ui.subtitle')}
                   </p>
                 </div>
               </div>
@@ -747,12 +754,12 @@ export default function SurvivorAssistant() {
                             {isSpeakingId === msg.id ? (
                               <>
                                 <FaStop className="w-2.5 h-2.5" />
-                                <span>Stop</span>
+                                <span>{t('assistant_ui.voice_stop')}</span>
                               </>
                             ) : (
                               <>
                                 <FaVolumeUp className="w-3 h-3" />
-                                <span>Listen</span>
+                                <span>{t('assistant_ui.read_aloud')}</span>
                               </>
                             )}
                           </button>
@@ -765,29 +772,26 @@ export default function SurvivorAssistant() {
                       <div className="w-full p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-rose-950 text-xs space-y-2">
                         <div className="flex items-center gap-2 font-bold">
                           <FaExclamationTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                          <span>Immediate Safety Priority</span>
+                          <span>{t('navigation.emergency')}</span>
                         </div>
-                        <p>
-                          If you are in immediate danger, please move to a safe place and reach emergency help right now.
-                        </p>
                         <div className="flex flex-wrap gap-2">
                           <Link
                             href="/emergency"
                             className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold"
                           >
-                            Open Emergency SOS
+                            {t('ask_modal.danger_title')}
                           </Link>
                           <a
                             href="tel:991"
                             className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold"
                           >
-                            Call 991
+                            {t('offline_banner.call_991')}
                           </a>
                           <a
                             href="tel:7755"
                             className="px-3 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-800 font-bold"
                           >
-                            Helpline 7755
+                            {t('offline_banner.helpline_7755')}
                           </a>
                         </div>
                       </div>
@@ -1074,17 +1078,17 @@ export default function SurvivorAssistant() {
               )}
 
               <div className="flex items-center justify-between text-[11px] text-gray-500 px-1">
-                <span>Not stored on server · Anonymous</span>
+                <span>{t('report.badge')}</span>
                 <div className="flex items-center gap-3">
                   <Link href="/resources" className="text-purple-700 hover:underline font-semibold">
-                    All Resources
+                    {t('navigation.resources')}
                   </Link>
                   <button
                     type="button"
                     onClick={openHumanHandoff}
                     className="text-purple-700 hover:underline font-semibold"
                   >
-                    Human Help
+                    {t('navigation.ask_for_help')}
                   </button>
                 </div>
               </div>

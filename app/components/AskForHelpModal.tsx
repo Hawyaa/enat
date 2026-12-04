@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   FaExclamationTriangle,
   FaFileAlt,
@@ -18,6 +19,7 @@ export default function AskForHelpModal({
   isOpen,
   onClose,
 }: AskForHelpModalProps) {
+  const { t } = useLanguage();
   return (
     <AnimatePresence>
       {isOpen && (
@@ -48,16 +50,16 @@ export default function AskForHelpModal({
                   id="help-modal-title"
                   className="text-xl md:text-2xl font-bold text-gray-900"
                 >
-                  How can we help you right now?
+                  {t('ask_modal.title')}
                 </h2>
                 <p className="text-sm md:text-base text-gray-600 mt-1">
-                  Choose the path that fits your situation.
+                  {t('ask_modal.subtitle')}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close dialog"
+                aria-label={t('ask_modal.close_aria')}
                 className="w-9 h-9 rounded-full bg-purple-50 text-gray-700 flex items-center justify-center hover:bg-purple-100 transition-colors shrink-0"
               >
                 <FaTimes className="w-4 h-4" />
@@ -76,10 +78,10 @@ export default function AskForHelpModal({
                   </span>
                   <div>
                     <h3 className="text-base font-bold text-rose-950">
-                      I&apos;m in danger now
+                      {t('ask_modal.danger_title')}
                     </h3>
                     <p className="text-xs md:text-sm text-rose-900/80 mt-0.5">
-                      Send an instant SOS alert, call for help, or share your safe location.
+                      {t('ask_modal.danger_desc')}
                     </p>
                   </div>
                 </div>
@@ -97,10 +99,10 @@ export default function AskForHelpModal({
                   </span>
                   <div>
                     <h3 className="text-base font-bold text-gray-900">
-                      I want to report or get support
+                      {t('ask_modal.report_title')}
                     </h3>
                     <p className="text-xs md:text-sm text-gray-600 mt-0.5">
-                      Start an anonymous case, save evidence, or connect with verified organizations.
+                      {t('ask_modal.report_desc')}
                     </p>
                   </div>
                 </div>

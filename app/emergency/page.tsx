@@ -50,7 +50,7 @@ const FeedbackModal = ({ isOpen, title, message, type, onClose, primaryAction, s
               <p className="text-gray-600 text-lg leading-relaxed mb-8">{message}</p>
               <div className="flex gap-3">
                 {secondaryAction && (<button onClick={secondaryAction.onClick} className="flex-1 px-5 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-900 rounded-2xl font-semibold transition-all">{secondaryAction.label}</button>)}
-                <button onClick={primaryAction ? primaryAction.onClick : onClose} className={`flex-1 px-5 py-3.5 bg-gradient-to-r ${btnGradient} text-white rounded-2xl font-bold transition-all shadow-lg hover:shadow-xl`}>{primaryAction ? primaryAction.label : "Got it"}</button>
+                <button onClick={primaryAction ? primaryAction.onClick : onClose} className={`flex-1 px-5 py-3.5 bg-gradient-to-r ${btnGradient} text-white rounded-2xl font-bold transition-all shadow-lg hover:shadow-xl`}>{primaryAction ? primaryAction.label : 'OK'}</button>
               </div>
             </div>
           </motion.div>
@@ -297,9 +297,9 @@ export default function EmergencyPage() {
       }
 
       const smsUri = buildEmergencySmsUri(saved, { lat, lng }, sentMsgText);
-      showFeedback("Alert Sent", `${orgPart}${smsPart}`, 'success', {
+      showFeedback(t('emergency_extra.feedback_sent_title'), `${orgPart}${smsPart}`, 'success', {
         primary: {
-          label: "Understood",
+          label: t('emergency_extra.feedback_understood'),
           onClick: () => {
             setFeedbackModal({ isOpen: false });
             setTimeout(() => {
@@ -310,7 +310,7 @@ export default function EmergencyPage() {
         ...(saved.length > 0 && smsInfo?.mode !== 'live'
           ? {
               secondary: {
-                label: 'Send Phone SMS',
+                label: t('offline_banner.send_sms'),
                 onClick: () => {
                   window.location.href = smsUri;
                 },
@@ -390,7 +390,7 @@ export default function EmergencyPage() {
                   <span className="font-bold text-gray-900 text-base">{t('emergency.voice_title')}</span>
                 </div>
                 <motion.button onClick={isRecording ? stopRecording : startRecording} disabled={isLoading || isSOSActive} className={`px-5 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${isRecording ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-900 hover:bg-gray-200'}`} whileTap={{ scale: 0.95 }}>
-                  {isRecording ? <><div className="w-2 h-2 bg-white rounded-full animate-pulse" /><FaStop className="w-4 h-4" />Stop</> : <><FaMicrophone className="w-4 h-4 text-rose-600" />Record</>}
+                  {isRecording ? <><div className="w-2 h-2 bg-white rounded-full animate-pulse" /><FaStop className="w-4 h-4" />{t('emergency.stop_recording')}</> : <><FaMicrophone className="w-4 h-4 text-rose-600" />{t('emergency.record_button')}</>}
                 </motion.button>
               </div>
 
@@ -412,7 +412,7 @@ export default function EmergencyPage() {
               {recordingStatus === 'recording' && (
                 <div className="flex items-center justify-center gap-2 text-rose-700 text-sm font-semibold p-3 bg-rose-50 rounded-2xl border border-rose-200">
                   <motion.div className="w-2.5 h-2.5 bg-rose-500 rounded-full" animate={{ scale: [1, 1.5, 1] }} transition={{ duration: 1, repeat: Infinity }} />
-                  Recording in progress
+                  {t('emergency.recording_progress')}
                 </div>
               )}
             </div>
@@ -422,10 +422,10 @@ export default function EmergencyPage() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900">
-                    Offline SMS Contacts ({trustedContacts.length})
+                    {t('emergency_extra.sms_contacts_title')} ({trustedContacts.length})
                   </h2>
                   <p className="text-xs text-gray-600">
-                    Saved on your phone so SOS opens SMS to them automatically without internet.
+                    {t('emergency_extra.sms_contacts_empty')}
                   </p>
                 </div>
                 <button
@@ -433,7 +433,7 @@ export default function EmergencyPage() {
                   onClick={() => setShowContactsBox((v) => !v)}
                   className="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold shrink-0"
                 >
-                  {showContactsBox ? 'Hide' : 'Manage'}
+                  {showContactsBox ? t('emergency_extra.sms_contacts_hide') : t('emergency_extra.sms_contacts_manage')}
                 </button>
               </div>
 
@@ -468,21 +468,21 @@ export default function EmergencyPage() {
                       type="text"
                       value={contactNameDraft}
                       onChange={(e) => setContactNameDraft(e.target.value)}
-                      placeholder="Trusted name (e.g. Sister)"
+                      placeholder={t('emergency_extra.sms_contacts_name_ph')}
                       className="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs text-gray-900"
                     />
                     <input
                       type="tel"
                       value={contactPhoneDraft}
                       onChange={(e) => setContactPhoneDraft(e.target.value)}
-                      placeholder="+2519..."
+                      placeholder={t('emergency_extra.sms_contacts_phone_ph')}
                       className="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs text-gray-900"
                     />
                     <button
                       type="submit"
                       className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold"
                     >
-                      Save
+                      {t('emergency_extra.sms_contacts_save')}
                     </button>
                   </form>
 
@@ -503,7 +503,7 @@ export default function EmergencyPage() {
                             }
                             className="text-rose-600 font-bold hover:underline"
                           >
-                            Remove
+                            {t('emergency_extra.sms_contacts_remove')}
                           </button>
                         </div>
                       ))}

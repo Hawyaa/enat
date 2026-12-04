@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaMapMarkerAlt, FaMicrophone, FaComment, FaCheck, FaClock, FaExclamationTriangle, FaPlay, FaPause, FaTimes, FaHeart, FaShieldAlt, FaUsers } from 'react-icons/fa';
 import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ActiveAlert {
   id: string;
@@ -27,6 +28,7 @@ interface AcceptModalProps {
 }
 
 const AcceptModal = ({ isOpen, nickname, onClose, onConfirm }: AcceptModalProps) => {
+  const { t } = useLanguage();
   return (
     <AnimatePresence>
       {isOpen && (
@@ -55,8 +57,8 @@ const AcceptModal = ({ isOpen, nickname, onClose, onConfirm }: AcceptModalProps)
                     <FaHeart className="w-8 h-8 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-black text-gray-900 leading-tight">You&apos;re Amazing 💜</h3>
-                    <p className="text-sm text-gray-600 mt-1">Ready to help {nickname}?</p>
+                    <h3 className="text-2xl font-black text-gray-900 leading-tight">{t('women_for_women.modal_title')} 💜</h3>
+                    <p className="text-sm text-gray-600 mt-1">{t('women_for_women.modal_ready')} {nickname}?</p>
                   </div>
                 </div>
                 <button 
@@ -68,14 +70,14 @@ const AcceptModal = ({ isOpen, nickname, onClose, onConfirm }: AcceptModalProps)
               </div>
               
               <p className="text-gray-700 text-base leading-relaxed mb-6">
-                Thanks for being a hero ✨ We&apos;ll let <span className="font-semibold text-gray-900">{nickname}</span> know that you&apos;re coming. You&apos;re making a real difference.
+                {t('women_for_women.modal_body_pre')} <span className="font-semibold text-gray-900">{nickname}</span> {t('women_for_women.modal_body_post')}
               </p>
               
               <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 mb-6">
                 <div className="flex items-start gap-3">
                   <FaShieldAlt className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-amber-800">
-                    <span className="font-semibold">Safety first:</span> Your safety matters too. Only help if you can do so safely.
+                    <span className="font-semibold">{t('women_for_women.modal_safety_label')}</span> {t('women_for_women.modal_safety_text')}
                   </p>
                 </div>
               </div>
@@ -85,14 +87,14 @@ const AcceptModal = ({ isOpen, nickname, onClose, onConfirm }: AcceptModalProps)
                   onClick={onClose}
                   className="flex-1 px-5 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-900 rounded-2xl font-semibold transition-all hover:scale-105"
                 >
-                  Maybe Later
+                  {t('women_for_women.modal_later')}
                 </button>
                 <button
                   onClick={onConfirm}
                   className="flex-1 px-5 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl font-bold transition-all shadow-lg shadow-emerald-500/30 hover:scale-105 hover:shadow-xl flex items-center justify-center gap-2"
                 >
                   <FaCheck className="w-4 h-4" />
-                  Yes, I&apos;m Going!
+                  {t('women_for_women.modal_confirm')}
                 </button>
               </div>
             </div>
@@ -109,6 +111,7 @@ interface AudioPlayerProps {
 }
 
 const AudioPlayer = ({ audioUrl, nickname }: AudioPlayerProps) => {
+  const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -127,13 +130,13 @@ const AudioPlayer = ({ audioUrl, nickname }: AudioPlayerProps) => {
       }
     } catch (err) {
       console.error('Audio playback error:', err);
-      setError('Tap to play audio');
-      setIsPlaying(false);
-    }
+        setError(t('women_for_women.tap_play_err'));
+        setIsPlaying(false);
+      }
   };
 
   const handleEnded = () => setIsPlaying(false);
-  const handleError = () => { setError('Unable to play audio'); setIsPlaying(false); };
+  const handleError = () => { setError(t('women_for_women.unable_play_err')); setIsPlaying(false); };
 
   return (
     <div className="mt-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl border-2 border-purple-200/50">
@@ -158,12 +161,12 @@ const AudioPlayer = ({ audioUrl, nickname }: AudioPlayerProps) => {
         
         <div className="flex-1 min-w-0">
           <p className="text-gray-900 text-sm font-semibold truncate">
-            Voice note from {nickname}
+            {t('women_for_women.voice_note_from')} {nickname}
           </p>
           {error ? (
             <p className="text-rose-600 text-xs mt-0.5">{error}</p>
           ) : (
-            <p className="text-gray-600 text-xs mt-0.5">Tap to listen</p>
+            <p className="text-gray-600 text-xs mt-0.5">{t('women_for_women.tap_listen')}</p>
           )}
         </div>
         
@@ -199,6 +202,7 @@ const AudioPlayer = ({ audioUrl, nickname }: AudioPlayerProps) => {
 };
 
 export default function ActiveAlertsPage() {
+  const { t } = useLanguage();
   const [alerts, setAlerts] = useState<ActiveAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -276,11 +280,11 @@ export default function ActiveAlertsPage() {
     const diffMs = now.getTime() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffMins < 1) return t('women_for_women.just_now');
+    if (diffMins < 60) return `${diffMins}${t('women_for_women.m_ago')}`;
     const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) return `${diffHours}h ago`;
-    return `${Math.floor(diffHours / 24)}d ago`;
+    if (diffHours < 24) return `${diffHours}${t('women_for_women.h_ago')}`;
+    return `${Math.floor(diffHours / 24)}${t('women_for_women.d_ago')}`;
   };
 
   if (loading && alerts.length === 0) {
@@ -294,8 +298,8 @@ export default function ActiveAlertsPage() {
             <div className="absolute inset-0 border-4 border-purple-200 rounded-full" />
             <div className="absolute inset-0 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">Loading active alerts...</p>
-          <p className="text-gray-600 mt-2">Connecting to the network</p>
+          <p className="text-xl font-semibold text-gray-900">{t('women_for_women.loading_title')}</p>
+          <p className="text-gray-600 mt-2">{t('women_for_women.loading_subtitle')}</p>
         </div>
       </div>
     );
@@ -318,11 +322,13 @@ export default function ActiveAlertsPage() {
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight mb-4">
             <span className="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
-              Active Emergency Alerts
+              {t('women_for_women.title')}
             </span>
           </h1>
           <p className="text-lg md:text-xl text-gray-700 font-medium">
-            {alerts.length} alert{alerts.length !== 1 ? 's' : ''} needing help right now
+            {alerts.length === 1
+              ? t('women_for_women.subtitle_one')
+              : `${alerts.length} ${t('women_for_women.subtitle_many')}`}
           </p>
         </motion.div>
 
@@ -341,7 +347,7 @@ export default function ActiveAlertsPage() {
                 onClick={fetchActiveAlerts}
                 className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-sm transition-all hover:scale-105"
               >
-                Retry
+                {t('women_for_women.retry')}
               </button>
             </motion.div>
           )}
@@ -393,13 +399,13 @@ export default function ActiveAlertsPage() {
                     {alert.hasAudio && (
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 bg-purple-100 px-3 py-1.5 rounded-full border border-purple-200">
                         <FaMicrophone className="w-3 h-3" />
-                        Audio
+                        {t('women_for_women.audio_badge')}
                       </span>
                     )}
                     {alert.message && (
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-100 px-3 py-1.5 rounded-full border border-blue-200">
                         <FaComment className="w-3 h-3" />
-                        Message
+                        {t('women_for_women.message_badge')}
                       </span>
                     )}
                   </div>
@@ -429,7 +435,7 @@ export default function ActiveAlertsPage() {
                     <div className="p-2 bg-purple-100 rounded-xl group-hover:bg-purple-200 transition-colors">
                       <FaMapMarkerAlt className="w-4 h-4" />
                     </div>
-                    View Location
+                    {t('women_for_women.view_location')}
                   </Link>
 
                   <motion.button
@@ -442,12 +448,12 @@ export default function ActiveAlertsPage() {
                     {acceptingId === alert.id ? (
                       <>
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        Accepting...
+                        {t('women_for_women.accepting')}
                       </>
                     ) : (
                       <>
                         <FaCheck className="w-4 h-4" />
-                        Accept Alert
+                        {t('women_for_women.accept_alert')}
                       </>
                     )}
                   </motion.button>
@@ -467,9 +473,9 @@ export default function ActiveAlertsPage() {
             <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-emerald-500/30">
               <FaCheck className="w-12 h-12 text-white" />
             </div>
-            <h3 className="text-2xl font-black text-gray-900 mb-3">All Clear! ✨</h3>
-            <p className="text-gray-600 text-lg mb-2">No active emergency alerts at the moment.</p>
-            <p className="text-gray-500 text-sm max-w-md mx-auto">Check back soon or become a helper to get notified instantly when someone needs help.</p>
+            <h3 className="text-2xl font-black text-gray-900 mb-3">{t('women_for_women.all_clear_title')} ✨</h3>
+            <p className="text-gray-600 text-lg mb-2">{t('women_for_women.all_clear_desc')}</p>
+            <p className="text-gray-500 text-sm max-w-md mx-auto">{t('women_for_women.all_clear_hint')}</p>
           </motion.div>
         )}
 
@@ -481,7 +487,7 @@ export default function ActiveAlertsPage() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            🔄 Refresh Alerts
+            🔄 {t('women_for_women.refresh_btn')}
           </motion.button>
         </div>
 

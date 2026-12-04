@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useLanguage } from '@/contexts/LanguageContext';
 import AskForHelpModal from '@/app/components/AskForHelpModal';
 import SurvivorAssistant from '@/app/components/SurvivorAssistant';
 import {
@@ -16,27 +17,24 @@ import {
   FaArrowRight,
 } from 'react-icons/fa';
 
-const HOW_IT_WORKS_STEPS = [
+const STEP_META = [
   {
-    title: 'Tell once',
-    description:
-      'Share your story by voice or text, or upload proof. AI organizes it so you never have to repeat yourself.',
+    titleKey: 'home.step1_title',
+    descKey: 'home.step1_desc',
     Icon: FaMicrophone,
     iconWrapperClass: 'bg-purple-100 text-purple-700',
     borderClass: 'border-purple-100',
   },
   {
-    title: 'Organizations review',
-    description:
-      'Verified clinics, legal aid, and shelters see only the summary they need to offer the right help.',
+    titleKey: 'home.step2_title',
+    descKey: 'home.step2_desc',
     Icon: FaCheckCircle,
     iconWrapperClass: 'bg-emerald-100 text-emerald-700',
     borderClass: 'border-emerald-100',
   },
   {
-    title: 'You choose who knows your name',
-    description:
-      'Stay anonymous, share first name only, or reveal full details per organization—with a switch to withdraw anytime.',
+    titleKey: 'home.step3_title',
+    descKey: 'home.step3_desc',
     Icon: FaLock,
     iconWrapperClass: 'bg-rose-100 text-rose-700',
     borderClass: 'border-rose-100',
@@ -44,6 +42,7 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 export default function HomeHero() {
+  const { t } = useLanguage();
   const [helpModalOpen, setHelpModalOpen] = useState(false);
 
   return (
@@ -118,10 +117,10 @@ export default function HomeHero() {
               transition={{ delay: 0.4, duration: 0.8 }}
             >
               <span className="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 bg-clip-text text-transparent">
-                Keeping You Safe,
+                {t('home.hero_title_line1')}
               </span>
               <br />
-              <span className="text-gray-900">Wherever You Go.</span>
+              <span className="text-gray-900">{t('home.hero_title_highlight')}</span>
             </motion.h1>
 
             {/* Description */}
@@ -131,8 +130,7 @@ export default function HomeHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5, duration: 0.8 }}
             >
-              We bring the highest level of safety to every step you take. 
-              Experience protection, support, and peace of mind with our comprehensive emergency response system.
+              {t('home.hero_desc')}
             </motion.p>
 
             {/* Feature Pills */}
@@ -144,15 +142,15 @@ export default function HomeHero() {
             >
               <div className="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-lg shadow-sm border border-purple-100">
                 <FaShieldAlt className="text-purple-600" />
-                <span className="text-sm font-medium text-gray-700">24/7 Protection</span>
+                <span className="text-sm font-medium text-gray-700">{t('home.pill_protection')}</span>
               </div>
               <div className="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-lg shadow-sm border border-pink-100">
                 <FaHeart className="text-pink-600" />
-                <span className="text-sm font-medium text-gray-700">Instant Response</span>
+                <span className="text-sm font-medium text-gray-700">{t('home.pill_response')}</span>
               </div>
               <div className="flex items-center gap-2 px-4 py-2 bg-white/60 backdrop-blur-sm rounded-lg shadow-sm border border-blue-100">
                 <FaUsers className="text-blue-600" />
-                <span className="text-sm font-medium text-gray-700">Community Support</span>
+                <span className="text-sm font-medium text-gray-700">{t('home.pill_shelter')}</span>
               </div>
             </motion.div>
 
@@ -172,7 +170,7 @@ export default function HomeHero() {
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <span className="relative flex items-center gap-2">
-                  Ask for Help
+                  {t('home.ask_for_help')}
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
@@ -190,7 +188,7 @@ export default function HomeHero() {
                 whileTap={{ scale: 0.95 }}
                 className="px-8 py-4 bg-white text-gray-900 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl border-2 border-gray-200 hover:border-purple-300 transition-all duration-300"
               >
-                Learn More
+                {t('home.learn_more')}
               </motion.button>
             </motion.div>
 
@@ -218,7 +216,7 @@ export default function HomeHero() {
                   ))}
                 </div>
                 <p className="text-sm text-gray-600 mt-1">
-                  <span className="font-semibold">4.9/5</span> from 2,000+ users
+                  <span className="font-semibold">{t('home.rating_score')}</span> {t('home.rating_text')}
                 </p>
               </div>
             </motion.div>
@@ -292,8 +290,8 @@ export default function HomeHero() {
                     <FaShieldAlt className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-600">Protected</p>
-                    <p className="text-sm font-bold text-gray-900">24/7</p>
+                    <p className="text-xs text-gray-600">{t('home.badge_protected')}</p>
+                    <p className="text-sm font-bold text-gray-900">{t('home.badge_protected_val')}</p>
                   </div>
                 </div>
               </motion.div>
@@ -316,8 +314,8 @@ export default function HomeHero() {
                     <FaHeart className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-xs text-gray-600">Response</p>
-                    <p className="text-sm font-bold text-gray-900">{"<"}30s</p>
+                    <p className="text-xs text-gray-600">{t('home.badge_response')}</p>
+                    <p className="text-sm font-bold text-gray-900">{t('home.badge_response_val')}</p>
                   </div>
                 </div>
               </motion.div>
@@ -355,26 +353,26 @@ export default function HomeHero() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
               <div>
                 <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
-                  How it works
+                  {t('home.how_title')}
                 </h2>
                 <p className="text-gray-600 mt-1">
-                  Private, trauma-informed support with zero account required.
+                  {t('home.how_subtitle')}
                 </p>
               </div>
               <Link
                 href="/my-case"
                 className="inline-flex items-center gap-2 font-semibold text-purple-700 hover:text-pink-600 hover:underline transition-colors"
               >
-                <span>Already have a case code?</span>
+                <span>{t('home.have_code')}</span>
                 <FaArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {HOW_IT_WORKS_STEPS.map(
-                ({ title, description, Icon, iconWrapperClass, borderClass }) => (
+              {STEP_META.map(
+                ({ titleKey, descKey, Icon, iconWrapperClass, borderClass }) => (
                   <div
-                    key={title}
+                    key={titleKey}
                     className={`p-6 rounded-2xl bg-purple-50/40 border ${borderClass} flex flex-col gap-3 hover:shadow-md transition-shadow`}
                   >
                     <span
@@ -382,9 +380,9 @@ export default function HomeHero() {
                     >
                       <Icon className="w-5 h-5" />
                     </span>
-                    <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+                    <h3 className="text-lg font-bold text-gray-900">{t(titleKey)}</h3>
                     <p className="text-sm md:text-base text-gray-600 leading-relaxed">
-                      {description}
+                      {t(descKey)}
                     </p>
                   </div>
                 )
