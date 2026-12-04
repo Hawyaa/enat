@@ -109,7 +109,7 @@ export default function EmergencyPage() {
   const [safetyCheckAnswered, setSafetyCheckAnswered] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>([]);
-  const [showContactsBox, setShowContactsBox] = useState(false);
+  const [showContactsBox, setShowContactsBox] = useState(true);
   const [contactNameDraft, setContactNameDraft] = useState('');
   const [contactPhoneDraft, setContactPhoneDraft] = useState('');
   
