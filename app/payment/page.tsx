@@ -275,7 +275,7 @@ export default function PaymentPage() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.1 }}
         >
-          Questions? Contact <span className="text-pink-400">support@alewlsh.eth</span>
+          Questions? Contact <span className="text-pink-400">support@kelela.eth</span>
         </motion.p>
       </motion.div>
     </div>

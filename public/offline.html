@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelela Offline Emergency &amp; Help</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fdf4ff;
+      color: #1f2937;
+      padding: 24px 16px;
+    }
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .urgent {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; color: #581c87; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    p { margin: 6px 0; font-size: 14px; line-height: 1.5; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-red { background: #e11d48; color: #fff; }
+    .btn-purple { background: #9333ea; color: #fff; }
+    .btn-light { background: #f3e8ff; color: #581c87; }
+    .item { padding-top: 10px; margin-top: 10px; border-top: 1px solid #f3e8ff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card urgent">
+      <h1>You Are Offline — You Can Still Get Help</h1>
+      <p>Kelela saved emergency numbers and verified support centers on your device.</p>
+      <div class="btns">
+        <a class="btn btn-red" href="tel:991">Call Police (991)</a>
+        <a class="btn btn-purple" href="tel:7755">Women Helpline (7755)</a>
+        <a class="btn btn-light" href="/">Open Saved Home</a>
+        <a class="btn btn-light" href="/resources">View Resources</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Verified Support Centers (Ethiopia)</h2>
+      <div class="item">
+        <strong>AWSAD (Safe Shelter &amp; Counseling)</strong>
+        <p>Call free Women &amp; Children Helpline: <strong>7755</strong> (Shelter addresses kept confidential for safety).</p>
+      </div>
+      <div class="item">
+        <strong>Gandhi Memorial Hospital — One-Stop Center</strong>
+        <p>24/7 emergency medical &amp; 72-hour care · Kirkos Sub-city, Addis Ababa.</p>
+      </div>
+      <div class="item">
+        <strong>EWLA (Ethiopian Women Lawyers Association)</strong>
+        <p>Free legal guidance &amp; protection orders · Kirkos, Addis Ababa &amp; regional offices.</p>
+      </div>
+      <div class="item">
+        <strong>Amanuel Hospital &amp; St. Paul's Psychosocial Clinic</strong>
+        <p>Psychological trauma counseling · Addis Ababa.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

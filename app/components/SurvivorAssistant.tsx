@@ -21,6 +21,7 @@ import {
   FaPause,
 } from 'react-icons/fa';
 import { SupportResource } from '@/lib/resourceTypes';
+import { buildOfflineAssistantReply } from '@/lib/offlineSupport';
 
 type AssistantLang = 'en' | 'am' | 'om';
 
@@ -45,7 +46,7 @@ interface RecordedVoiceClip {
 
 const OPENING_MESSAGES: Record<AssistantLang, string> = {
   en: "Hello. I'm your AI support assistant. You can talk to me about anything you need help with. Whether you need emotional support, healthcare, legal assistance, shelter, or simply someone to help you understand your options, I'm here to guide you. You can type or speak. You don't have to explain everything at once.",
-  am: 'ሰላም። እኔ የአለውልሽ የድጋፍ ረዳት ነኝ። ስሜታዊ ድጋፍ፣ ህክምና፣ የህግ እርዳታ፣ መጠለያ ወይም አማራጮችሽን ለመረዳት የምትፈልጊውን ማንኛውንም ነገር ማውራት ትችያለሽ። መጻፍ ወይም መናገር ትችያለሽ፤ ሁሉንም ነገር በአንድ ጊዜ ማስረዳት አይጠበቅብሽም።',
+  am: 'ሰላም። እኔ የከለላ የድጋፍ ረዳት ነኝ። ስሜታዊ ድጋፍ፣ ህክምና፣ የህግ እርዳታ፣ መጠለያ ወይም አማራጮችሽን ለመረዳት የምትፈልጊውን ማንኛውንም ነገር ማውራት ትችያለሽ። መጻፍ ወይም መናገር ትችያለሽ፤ ሁሉንም ነገር በአንድ ጊዜ ማስረዳት አይጠበቅብሽም።',
   om: "Akkam. Ani gargaaraa AI deeggarsa keetiiti. Waa'ee deeggarsa miiraa, yaala fayyaa, gargaarsa seeraa, bakka jireenyaa nagaa, ykn filannoowwan kee hubachuuf waan barbaaddu hunda na waliin haasa'uu dandeessa. Barreessuu ykn dubbachuu dandeessa; waan hunda al tokkotti ibsuun si hin barbaachisu.",
 };
 
@@ -168,6 +169,10 @@ export default function SurvivorAssistant() {
   ) => {
     stopAudio();
     setTtsNotice(null);
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setTtsNotice('Offline mode: read saved contacts below or dial 991 / 7755.');
+      return;
+    }
     setIsSpeakingId(messageId);
     try {
       const res = await fetch('/api/assistant/speak', {
@@ -244,6 +249,22 @@ export default function SurvivorAssistant() {
     setSending(true);
 
     try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const off = buildOfflineAssistantReply(trimmed, language);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `a-${Date.now()}`,
+            role: 'assistant',
+            content: off.reply,
+            crisisLevel: off.crisisLevel,
+            resources: off.recommendedResources,
+            groundingNote: off.groundingNote,
+          },
+        ]);
+        return;
+      }
+
       const res = await fetch('/api/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -287,12 +308,19 @@ export default function SurvivorAssistant() {
       if (autoSpeak) {
         speakText(botMsg.id, botMsg.content, activeResponseLang);
       }
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Connection error. Please try again.'
-      );
+    } catch {
+      const off = buildOfflineAssistantReply(trimmed, language);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          content: off.reply,
+          crisisLevel: off.crisisLevel,
+          resources: off.recommendedResources,
+          groundingNote: off.groundingNote,
+        },
+      ]);
     } finally {
       setSending(false);
     }

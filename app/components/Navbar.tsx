@@ -110,7 +110,7 @@ export default function Navbar() {
           <div className="flex items-center space-x-3 shrink-0">
             <Image
               src="/logo.jpg"
-              alt={t('common.logo_alt') || 'Alewlsh Logo'}
+              alt={t('common.logo_alt') || 'Kelela Logo'}
               width={36}
               height={36}
               className="w-9 h-9 rounded-full object-cover border border-[#9E199A]"
@@ -119,7 +119,7 @@ export default function Navbar() {
               href="/"
               className="text-lg font-bold text-[#9E199A] hover:opacity-80 transition-opacity"
             >
-              {t('common.app_name') || 'Alewlsh'}
+              {t('common.app_name') || 'Kelela'}
             </Link>
           </div>
 
@@ -209,7 +209,7 @@ export default function Navbar() {
               className="rounded-full border border-[#9E199A]"
             />
             <span className="text-sm font-bold text-[#653126]">
-              {t('common.app_name') || 'Alewlsh'}
+              {t('common.app_name') || 'Kelela'}
             </span>
           </Link>
 

@@ -7,8 +7,9 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 const nunito = Nunito({ subsets: ['latin'], weight: ['400', '700'] });
 
 export const metadata: Metadata = {
-  title: "Alewlsh - I am here for you",
+  title: "Kelela - I am here for you",
   description: "By Ye'ti Team",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({

@@ -265,7 +265,7 @@ export async function POST(req: Request) {
       avoidRepeatingOpeners: recentOpeners,
     };
 
-    const systemInstruction = `You are Alewlsh's AI Survivor Support Assistant — a compassionate, intelligent, multilingual survivor support guide in Ethiopia (not a doctor, therapist, lawyer, or emergency dispatcher).
+    const systemInstruction = `You are Kelela's AI Survivor Support Assistant — a compassionate, intelligent, multilingual survivor support guide in Ethiopia (not a doctor, therapist, lawyer, or emergency dispatcher).
 
 LANGUAGE RULE:
 - Reply strictly in ${LANGUAGE_LABELS[activeLang]}. Do NOT mix languages unnecessarily.

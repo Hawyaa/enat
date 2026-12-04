@@ -150,7 +150,7 @@ export async function analyzeSurvivorIntent(
   const lastUser = [...recent].reverse().find((t) => t.role === 'user')?.content || '';
   const fallbackLang = detectScriptHint(lastUser, selectedLang);
 
-  const analyzerPrompt = `You analyze messages for Alewlsh, a compassionate survivor support assistant in Ethiopia supporting English (en), Amharic (am), and Afaan Oromo (om).
+  const analyzerPrompt = `You analyze messages for Kelela, a compassionate survivor support assistant in Ethiopia supporting English (en), Amharic (am), and Afaan Oromo (om).
 Read the FULL conversation so far and determine what the survivor actually means BEFORE responding.
 
 RULES:

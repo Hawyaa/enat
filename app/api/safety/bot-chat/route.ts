@@ -74,7 +74,7 @@ const FAQ_DATABASE: FAQEntry[] = [
   },
   {
     keywords: ["free", "cost", "money", "pay"],
-    question: "Is Alewlsh free to use?",
+    question: "Is Kelela free to use?",
     answer: "Core safety features (SOS, 2 contacts, basic alerts) are FREE forever. Premium (99 ETB/month) unlocks advanced features like unlimited contacts and AI Safe Path. 💜",
     answerPremium: "You're enjoying Premium! Core safety is always free for all users. Your Premium subscription supports our mission to keep Ethiopian women safe. 💜"
   },
@@ -93,7 +93,7 @@ const FAQ_DATABASE: FAQEntry[] = [
   {
     keywords: ["followed", "stalk", "stalking", "harass", "harassment"],
     question: "What should I do if I feel followed?",
-    answer: "1) Go to a busy, well-lit place immediately. 2) Call a trusted contact. 3) Use Alewlsh SOS if you feel threatened. 4) Note landmarks and descriptions. You deserve to feel safe. 💜",
+    answer: "1) Go to a busy, well-lit place immediately. 2) Call a trusted contact. 3) Use Kelela SOS if you feel threatened. 4) Note landmarks and descriptions. You deserve to feel safe. 💜",
     answerPremium: "1) Go to a busy place now. 2) Trigger SOS for instant alerts. 3) Your location is tracked continuously. 4) Audio evidence is automatically recorded. Help is on the way. 💜"
   }
 ];
@@ -159,7 +159,7 @@ User asked: "${message}"
 Respond with:
 • Empathetic, warm tone (use "you", "love", "sister" naturally)
 • Practical, actionable safety advice
-• If risk-related, mention Alewlsh features (SOS, Safe Path, contacts)
+• If risk-related, mention Kelela features (SOS, Safe Path, contacts)
 • If Premium: give specific, location-aware advice
 • If Free: give general advice + gently mention Premium benefits
 • Keep response under 300 characters

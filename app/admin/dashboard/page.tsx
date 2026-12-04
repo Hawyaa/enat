@@ -157,7 +157,7 @@ export default function OrgDashboardPage() {
                 <Shield className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="font-black text-gray-900 text-lg">Alehulsh</h1>
+                <h1 className="font-black text-gray-900 text-lg">Kelela</h1>
                 <p className="text-xs text-gray-600">Partner Portal</p>
               </div>
             </div>

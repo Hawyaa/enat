@@ -52,33 +52,33 @@ export default function AdminResourcesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50/60 to-white py-10 px-4 sm:px-6">
-      <main className="max-w-6xl mx-auto flex flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50/50 to-white py-10 px-4">
+      <main className="max-w-3xl mx-auto flex flex-col gap-5">
+        <header className="bg-white rounded-3xl p-5 border border-purple-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-black text-gray-900">
-              Manage Verified Resources (RAG Knowledge Base)
+            <h1 className="text-xl font-black text-gray-900">
+              Manage Support Services
             </h1>
-            <p className="text-sm text-gray-600">
+            <p className="text-xs text-gray-500 mt-0.5">
               Signed in as <strong>{adminOrg.name}</strong>
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Link
               href="/resources"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-800"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-800 hover:bg-purple-50"
             >
               <FaArrowLeft className="w-3 h-3" />
-              <span>Public Directory</span>
+              <span>Public List</span>
             </Link>
             <Link
               href="/organization-portal"
-              className="px-4 py-2 rounded-xl bg-purple-100 text-xs font-bold text-purple-900"
+              className="px-3.5 py-2 rounded-xl bg-purple-100 text-xs font-bold text-purple-900 hover:bg-purple-200"
             >
-              Back to Org Portal
+              Org Portal
             </Link>
           </div>
-        </div>
+        </header>
 
         <ResourceManager />
       </main>

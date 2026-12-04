@@ -14,6 +14,22 @@ import {
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { stripFileMetadata } from '@/utils/stripMetadata';
+import {
+  buildEmergencySmsText,
+  buildEmergencySmsUri,
+  listTrustedContacts,
+  removeTrustedContact,
+  saveTrustedContact,
+  TrustedContact,
+} from '@/lib/offlineSupport';
+
+declare global {
+  interface Window {
+    KelelaNativeSMS?: {
+      sendSms: (phonesCsv: string, message: string) => boolean;
+    };
+  }
+}
 
 const FeedbackModal = ({ isOpen, title, message, type, onClose, primaryAction, secondaryAction }: any) => {
   const iconColor = type === 'success' ? 'text-emerald-600 bg-emerald-100' : type === 'warning' ? 'text-amber-600 bg-amber-100' : 'text-blue-600 bg-blue-100';
@@ -92,12 +108,17 @@ export default function EmergencyPage() {
   const [safetyCheckTime, setSafetyCheckTime] = useState(8);
   const [safetyCheckAnswered, setSafetyCheckAnswered] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [trustedContacts, setTrustedContacts] = useState<TrustedContact[]>([]);
+  const [showContactsBox, setShowContactsBox] = useState(false);
+  const [contactNameDraft, setContactNameDraft] = useState('');
+  const [contactPhoneDraft, setContactPhoneDraft] = useState('');
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const safetyCheckTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    setTrustedContacts(listTrustedContacts());
     return () => {
       if (mediaRecorderRef.current?.state !== 'inactive') { mediaRecorderRef.current?.stop(); mediaRecorderRef.current?.stream?.getTracks().forEach(track => track.stop()); }
       if (safetyCheckTimerRef.current) clearInterval(safetyCheckTimerRef.current);
@@ -151,6 +172,41 @@ export default function EmergencyPage() {
     }
   };
 
+  const triggerOfflineSmsDispatch = (
+    coords: { lat: number; lng: number },
+    msgText: string
+  ) => {
+    const savedContacts = listTrustedContacts();
+    const smsText = buildEmergencySmsText(coords, msgText);
+    const phonesCsv = savedContacts
+      .map((c) => c.phone.replace(/[^\d+]/g, ''))
+      .filter(Boolean)
+      .join(',');
+
+    // If running inside a native Android/Capacitor bridge with SEND_SMS permission, send silently
+    if (
+      typeof window !== 'undefined' &&
+      window.KelelaNativeSMS &&
+      phonesCsv.length > 0 &&
+      window.KelelaNativeSMS.sendSms(phonesCsv, smsText)
+    ) {
+      setIsSOSActive(true);
+      setLocationNotice(
+        `Cellular SMS sent directly to ${savedContacts.map((c) => c.name).join(', ')}.`
+      );
+      return;
+    }
+
+    // Standard browser offline path: immediately launch the device's SMS app pre-filled (no confirmation modal)
+    const smsUri = buildEmergencySmsUri(savedContacts, coords, msgText);
+    window.location.href = smsUri;
+    setLocationNotice(
+      savedContacts.length > 0
+        ? `Opened SMS to ${savedContacts.map((c) => c.name).join(', ')} with your GPS location.`
+        : 'Opened SMS app with your GPS location.'
+    );
+  };
+
   const handleSendAlert = async () => {
     if (isLoading || isSOSActive) return;
     setSafetyCheckAnswered(false);
@@ -158,9 +214,11 @@ export default function EmergencyPage() {
     setIsLoading(true);
     setError(null);
 
+    let resolvedCoords: { lat: number; lng: number } = { lat: 9.03, lng: 38.74 };
     try {
-      const { lat, lng } = await fetchLocation();
-      setLocation({ lat, lng });
+      resolvedCoords = await fetchLocation();
+      setLocation(resolvedCoords);
+      const { lat, lng } = resolvedCoords;
 
       let sosEvidence = null;
       if (audioBlob) {
@@ -189,10 +247,20 @@ export default function EmergencyPage() {
         // Ignore storage quota issues
       }
 
+      // If offline right now, automatically dispatch cellular SMS composer + queue server sync
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        triggerOfflineSmsDispatch({ lat, lng }, textMessage.trim());
+        return;
+      }
+
       const formData = new FormData();
       formData.append('userId', 'e4838f25-4d3c-4fa7-9703-68a37b06163d');
       formData.append('latitude', lat.toString());
       formData.append('longitude', lng.toString());
+      const saved = listTrustedContacts();
+      if (saved.length > 0) {
+        formData.append('contacts', JSON.stringify(saved));
+      }
       if (textMessage.trim()) formData.append('message', textMessage.trim());
       if (audioBlob) formData.append('audio', audioBlob, `emergency-${Date.now()}.wav`);
 
@@ -202,15 +270,56 @@ export default function EmergencyPage() {
 
       if (result.recordingActive && result.alertId) { setCurrentAlertId(result.alertId); setRecordingStatus('recording'); }
       setIsSOSActive(true);
+      const sentMsgText = textMessage.trim();
       setAudioBlob(null);
       setTextMessage('');
       audioChunksRef.current = [];
 
-      showFeedback("We're On It 💜", "Alert sent to nearby verified responders.", 'success', {
-        primary: { label: "Understood", onClick: () => { setFeedbackModal({ isOpen: false }); setTimeout(() => { if (!safetyCheckAnswered) setSafetyCheckOpen(true); }, 300); } }
+      const orgNames: string[] = Array.isArray(result.partnerResponders)
+        ? result.partnerResponders
+        : [];
+      const orgPart =
+        orgNames.length > 0
+          ? `Urgent case ${result.emergencyCaseCode || ''} sent to verified organizations (${orgNames.join(', ')}).`
+          : 'Urgent SOS alert logged.';
+
+      const smsInfo = result.sms as
+        | { mode?: 'live' | 'sandbox'; delivered?: number; attempted?: number }
+        | undefined;
+      let smsPart = '';
+      if (saved.length === 0) {
+        smsPart = ' No trusted phone saved yet — add a number below to also alert a trusted contact.';
+      } else if (smsInfo?.mode === 'live' && (smsInfo?.delivered || 0) > 0) {
+        smsPart = ` Live SMS delivered to ${smsInfo.delivered} trusted contact(s).`;
+      } else {
+        smsPart =
+          ' Server SMS is in Sandbox test mode (simulator only). Tap "Send Phone SMS" to text your trusted contact via your phone SIM now.';
+      }
+
+      const smsUri = buildEmergencySmsUri(saved, { lat, lng }, sentMsgText);
+      showFeedback("Alert Sent", `${orgPart}${smsPart}`, 'success', {
+        primary: {
+          label: "Understood",
+          onClick: () => {
+            setFeedbackModal({ isOpen: false });
+            setTimeout(() => {
+              if (!safetyCheckAnswered) setSafetyCheckOpen(true);
+            }, 300);
+          },
+        },
+        ...(saved.length > 0 && smsInfo?.mode !== 'live'
+          ? {
+              secondary: {
+                label: 'Send Phone SMS',
+                onClick: () => {
+                  window.location.href = smsUri;
+                },
+              },
+            }
+          : {}),
       });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send');
+    } catch {
+      triggerOfflineSmsDispatch(resolvedCoords, textMessage.trim());
     } finally {
       setIsLoading(false);
     }
@@ -304,6 +413,102 @@ export default function EmergencyPage() {
                 <div className="flex items-center justify-center gap-2 text-rose-700 text-sm font-semibold p-3 bg-rose-50 rounded-2xl border border-rose-200">
                   <motion.div className="w-2.5 h-2.5 bg-rose-500 rounded-full" animate={{ scale: [1, 1.5, 1] }} transition={{ duration: 1, repeat: Infinity }} />
                   Recording in progress
+                </div>
+              )}
+            </div>
+
+            {/* Trusted Contacts for Offline Auto-SMS */}
+            <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-5 shadow-md border border-white/60 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-gray-900">
+                    Offline SMS Contacts ({trustedContacts.length})
+                  </h2>
+                  <p className="text-xs text-gray-600">
+                    Saved on your phone so SOS opens SMS to them automatically without internet.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowContactsBox((v) => !v)}
+                  className="px-3 py-1.5 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold shrink-0"
+                >
+                  {showContactsBox ? 'Hide' : 'Manage'}
+                </button>
+              </div>
+
+              {showContactsBox && (
+                <div className="space-y-3 pt-2 border-t border-purple-100">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!contactNameDraft.trim() || !contactPhoneDraft.trim()) return;
+                      const updated = saveTrustedContact({
+                        name: contactNameDraft,
+                        phone: contactPhoneDraft,
+                      });
+                      setTrustedContacts(updated);
+                      if (navigator.onLine) {
+                        fetch('/api/contacts/add', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            userId: 'e4838f25-4d3c-4fa7-9703-68a37b06163d',
+                            name: contactNameDraft.trim(),
+                            phone: contactPhoneDraft.trim(),
+                          }),
+                        }).catch(() => {});
+                      }
+                      setContactNameDraft('');
+                      setContactPhoneDraft('');
+                    }}
+                    className="flex flex-wrap gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={contactNameDraft}
+                      onChange={(e) => setContactNameDraft(e.target.value)}
+                      placeholder="Trusted name (e.g. Sister)"
+                      className="flex-1 min-w-[120px] px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs text-gray-900"
+                    />
+                    <input
+                      type="tel"
+                      value={contactPhoneDraft}
+                      onChange={(e) => setContactPhoneDraft(e.target.value)}
+                      placeholder="+2519..."
+                      className="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs text-gray-900"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold"
+                    >
+                      Save
+                    </button>
+                  </form>
+
+                  {trustedContacts.length > 0 && (
+                    <div className="space-y-1.5">
+                      {trustedContacts.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-50 text-xs"
+                        >
+                          <span className="font-semibold text-gray-900">
+                            {c.name} · <span className="font-mono">{c.phone}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTrustedContacts(removeTrustedContact(c.id))
+                            }
+                            className="text-rose-600 font-bold hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

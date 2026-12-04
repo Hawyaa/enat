@@ -15,21 +15,41 @@ import {
   SupportResource,
 } from '@/lib/resourceTypes';
 import { VerifiedOrganization } from '@/lib/caseTypes';
+import {
+  cacheResourcesLocally,
+  getOfflineResources,
+} from '@/lib/offlineSupport';
 
 const ALL_CATEGORIES = Object.keys(RESOURCE_CATEGORY_LABELS) as ResourceCategory[];
 
 export default function ResourcesDirectoryPage() {
   const [resources, setResources] = useState<SupportResource[]>([]);
   const [loading, setLoading] = useState(true);
+  const [offlineMode, setOfflineMode] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<'all' | ResourceCategory>('all');
   const [query, setQuery] = useState('');
   const [authedAdmin, setAuthedAdmin] = useState<VerifiedOrganization | null>(null);
 
   useEffect(() => {
     fetch('/api/resources', { cache: 'no-store' })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error('offline');
+        return res.json();
+      })
       .then((data) => {
-        setResources(Array.isArray(data.resources) ? data.resources : []);
+        const list = Array.isArray(data.resources) ? data.resources : [];
+        if (list.length > 0) {
+          cacheResourcesLocally(list);
+          setResources(list);
+          setOfflineMode(false);
+        } else {
+          setResources(getOfflineResources());
+          setOfflineMode(true);
+        }
+      })
+      .catch(() => {
+        setResources(getOfflineResources());
+        setOfflineMode(true);
       })
       .finally(() => setLoading(false));
 
@@ -69,6 +89,11 @@ export default function ResourcesDirectoryPage() {
             <p className="text-sm md:text-base text-gray-600 mt-1">
               Trusted psychological, medical, legal, shelter, community, and government support services.
             </p>
+            {offlineMode && (
+              <span className="inline-block mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+                Offline copy — saved on your device
+              </span>
+            )}
           </div>
 
           {authedAdmin && (

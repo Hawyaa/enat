@@ -225,7 +225,7 @@ export async function analyzeStoryWithAI(
       tier: o.escalationTier,
     }));
 
-  const systemPrompt = `You are Alewlsh's trauma-informed intake assistant supporting women in Ethiopia (English, Amharic, Afaan Oromo).
+  const systemPrompt = `You are Kelela's trauma-informed intake assistant supporting women in Ethiopia (English, Amharic, Afaan Oromo).
 Rules:
 - NEVER include the survivor's personal name, phone number, email, or exact street address in redactedSummary or roleSummaries.
 - NEVER blame, label, or promise legal results. You suggest; humans decide.

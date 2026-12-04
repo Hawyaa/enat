@@ -66,6 +66,55 @@ export interface CaseMessage {
   createdAt: string;
 }
 
+export interface WrittenInterviewItem {
+  id: string;
+  question: string;
+  answer?: string;
+  answeredAt?: string;
+}
+
+export interface WrittenInterview {
+  id: string;
+  orgId: string;
+  orgName: string;
+  title: string;
+  introNote?: string;
+  status: 'awaiting_reporter' | 'answered' | 'reviewed';
+  items: WrittenInterviewItem[];
+  reviewNote?: string;
+  createdAt: string;
+  answeredAt?: string;
+  reviewedAt?: string;
+}
+
+export type InterviewChannel =
+  | 'in_app_voice_chat'
+  | 'safe_phone_call'
+  | 'in_person_clinic';
+
+export interface ScheduledInterviewSlot {
+  id: string;
+  label: string;
+}
+
+export interface ScheduledInterview {
+  id: string;
+  orgId: string;
+  orgName: string;
+  purpose: string;
+  channel: InterviewChannel;
+  status: 'invited' | 'confirmed' | 'declined' | 'completed';
+  offeredSlots: ScheduledInterviewSlot[];
+  selectedSlot?: ScheduledInterviewSlot;
+  confirmationCode?: string;
+  reporterNote?: string;
+  investigatorNotes?: string;
+  outcomeSummary?: string;
+  createdAt: string;
+  confirmedAt?: string;
+  completedAt?: string;
+}
+
 export interface AIOrganizationGuidance {
   detectedLanguage: 'en' | 'am' | 'om';
   redactedSummary: string;
@@ -96,6 +145,8 @@ export interface SupportCase {
   evidence: CaseEvidence[];
   offers: CaseOffer[];
   messages: CaseMessage[];
+  writtenInterviews?: WrittenInterview[];
+  scheduledInterviews?: ScheduledInterview[];
   lastCheckIn?: {
     status: 'safe' | 'urgent_help';
     at: string;

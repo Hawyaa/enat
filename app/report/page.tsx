@@ -22,6 +22,7 @@ import {
   VerifiedOrganization,
 } from '@/lib/caseTypes';
 import { stripFileMetadata } from '@/utils/stripMetadata';
+import { queueOfflineReport } from '@/lib/offlineSupport';
 
 type DoorId = 'story' | 'proof';
 
@@ -52,6 +53,7 @@ function ReportPageContent() {
 
   const [isOrganizing, setIsOrganizing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [offlineQueuedNotice, setOfflineQueuedNotice] = useState<string | null>(null);
   const [createdCase, setCreatedCase] = useState<SupportCase | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [verifiedOrgs, setVerifiedOrgs] = useState<VerifiedOrganization[]>([]);
@@ -205,8 +207,17 @@ function ReportPageContent() {
       return;
     }
     setErrorMsg(null);
+    setOfflineQueuedNotice(null);
     setIsOrganizing(true);
     try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        queueOfflineReport({ story, area, timeframe, evidence });
+        setOfflineQueuedNotice(
+          'No internet right now — your report is saved safely on your device and will send automatically when internet returns. If in immediate danger, call 991 or 7755.'
+        );
+        return;
+      }
+
       const res = await fetch('/api/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -220,8 +231,11 @@ function ReportPageContent() {
           .getElementById('case-code-card')
           ?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong');
+    } catch {
+      queueOfflineReport({ story, area, timeframe, evidence });
+      setOfflineQueuedNotice(
+        'Saved safely on your device because connection failed. It will send automatically as soon as internet comes back. For immediate help, dial 991 or 7755.'
+      );
     } finally {
       setIsOrganizing(false);
     }
@@ -438,6 +452,26 @@ function ReportPageContent() {
             <p className="text-xs md:text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2">
               {errorMsg}
             </p>
+          )}
+
+          {offlineQueuedNotice && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold space-y-2">
+              <p>{offlineQueuedNotice}</p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href="tel:991"
+                  className="px-3 py-1 rounded-lg bg-rose-600 text-white font-bold"
+                >
+                  Call 991
+                </a>
+                <a
+                  href="tel:7755"
+                  className="px-3 py-1 rounded-lg bg-purple-700 text-white font-bold"
+                >
+                  Helpline 7755
+                </a>
+              </div>
+            </div>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

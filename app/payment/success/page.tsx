@@ -111,7 +111,7 @@ function PaymentSuccessContent() {
             Payment Successful!
           </h1>
           <p className="text-gray-400 mb-8">
-            Welcome to Alewlsh Premium. Your safety just got smarter. 💜
+            Welcome to Kelela Premium. Your safety just got smarter. 💜
           </p>
           
           {/* What's Unlocked */}

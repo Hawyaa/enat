@@ -199,7 +199,7 @@ function PricingPageContent() {
           </h1>
           
           <p className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed mb-6">
-            Alehulsh is <strong>100% free for all women and girls</strong> in Ethiopia. No subscriptions, no paywalls, no barriers when safety matters most.
+            Kelela is <strong>100% free for all women and girls</strong> in Ethiopia. No subscriptions, no paywalls, no barriers when safety matters most.
           </p>
 
       
@@ -260,7 +260,7 @@ function PricingPageContent() {
             For Organizations
           </h2>
           <p className="text-lg text-gray-700 text-center mb-12 max-w-2xl mx-auto">
-            Companies, NGOs, universities, and government agencies fund Alehulsh to protect the women in their communities.
+            Companies, NGOs, universities, and government agencies fund Kelela to protect the women in their communities.
           </p>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -327,7 +327,7 @@ function PricingPageContent() {
           transition={{ delay: 0.8 }}
         >
           <h2 className="text-2xl font-black text-gray-900 text-center mb-8">
-            Why Organizations Choose Alehulsh
+            Why Organizations Choose Kelela
           </h2>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">

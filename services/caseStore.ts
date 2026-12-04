@@ -8,11 +8,14 @@ import {
   CaseStatus,
   ContactMethod,
   IncidentTimeframe,
+  InterviewChannel,
   RevealLevel,
+  ScheduledInterview,
   SupportCase,
   SupportRole,
   UrgencyLevel,
   VerifiedOrganization,
+  WrittenInterview,
 } from '@/lib/caseTypes';
 import { supabase } from '@/services/supabase';
 import { analyzeStoryWithAI, redactPersonalIdentifiers } from '@/services/caseAI';
@@ -374,6 +377,8 @@ async function fetchCasesFromSupabase(): Promise<SupportCase[] | null> {
     const code = String(row.code);
     const aiPayload = (row.ai_payload || {}) as AIOrganizationGuidance & {
       lastCheckIn?: { status: 'safe' | 'urgent_help'; at: string };
+      writtenInterviews?: WrittenInterview[];
+      scheduledInterviews?: ScheduledInterview[];
     };
     return {
       code,
@@ -388,6 +393,12 @@ async function fetchCasesFromSupabase(): Promise<SupportCase[] | null> {
       escalatedToTier2: Boolean(row.escalated_to_tier2),
       ai: aiPayload,
       lastCheckIn: aiPayload.lastCheckIn,
+      writtenInterviews: Array.isArray(aiPayload.writtenInterviews)
+        ? aiPayload.writtenInterviews
+        : [],
+      scheduledInterviews: Array.isArray(aiPayload.scheduledInterviews)
+        ? aiPayload.scheduledInterviews
+        : [],
       evidence: evidenceList
         .filter((e) => e.case_code === code)
         .map((e) => ({
@@ -560,6 +571,12 @@ export function projectCaseForOrganization(
         : null,
     contactMethod: orgOffer?.contactMethod || 'in_app_chat',
     messages: c.messages.filter((m) => m.orgId === org.id),
+    writtenInterviews: (c.writtenInterviews || []).filter(
+      (wi) => wi.orgId === org.id
+    ),
+    scheduledInterviews: (c.scheduledInterviews || []).filter(
+      (si) => si.orgId === org.id
+    ),
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   };
@@ -773,7 +790,7 @@ export async function recordCaseCheckIn(
       .from('cases')
       .update({
         urgency: nextUrgency,
-        ai_payload: { ...found.ai, lastCheckIn: checkIn },
+        ai_payload: buildSupabaseAiPayload({ ...found, lastCheckIn: checkIn }),
         updated_at: now,
       })
       .eq('code', found.code);
@@ -850,17 +867,18 @@ export async function updateOrgOfferOnCase(
     nextOfferStatus = 'declined';
   }
 
+  const nextRevealLevel: RevealLevel = patch.revealLevel ?? prevOffer.revealLevel;
   const nextOffer: CaseOffer = {
     ...prevOffer,
     status: nextOfferStatus,
     message: nextMessage,
-    revealLevel: patch.revealLevel ?? prevOffer.revealLevel,
+    revealLevel: nextRevealLevel,
     revealedFirstName:
-      patch.revealLevel === 'anonymous'
+      nextRevealLevel === 'anonymous'
         ? undefined
         : patch.revealedFirstName ?? prevOffer.revealedFirstName,
     revealedContact:
-      patch.revealLevel === 'full_details'
+      nextRevealLevel === 'full_details'
         ? patch.revealedContact ?? prevOffer.revealedContact
         : undefined,
     contactMethod: patch.contactMethod ?? prevOffer.contactMethod,
@@ -902,6 +920,280 @@ export async function updateOrgOfferOnCase(
   };
   writeLocalStore(store);
   return store.cases[idx];
+}
+
+function buildSupabaseAiPayload(c: SupportCase) {
+  return {
+    ...c.ai,
+    lastCheckIn: c.lastCheckIn,
+    writtenInterviews: c.writtenInterviews || [],
+    scheduledInterviews: c.scheduledInterviews || [],
+  };
+}
+
+async function persistCaseInterviews(
+  found: SupportCase,
+  writtenInterviews: WrittenInterview[],
+  scheduledInterviews: ScheduledInterview[],
+  nextStatus?: CaseStatus
+): Promise<SupportCase | null> {
+  const now = new Date().toISOString();
+  const statusToSave = nextStatus || found.status;
+  const nextCase: SupportCase = {
+    ...found,
+    status: statusToSave,
+    writtenInterviews,
+    scheduledInterviews,
+    updatedAt: now,
+  };
+
+  if (await hasSupabaseCaseTables()) {
+    await supabase
+      .from('cases')
+      .update({
+        status: statusToSave,
+        ai_payload: buildSupabaseAiPayload(nextCase),
+        updated_at: now,
+      })
+      .eq('code', found.code);
+    return getCaseByCode(found.code);
+  }
+
+  const store = readLocalStore();
+  const idx = store.cases.findIndex((c) => c.code === found.code);
+  if (idx === -1) return null;
+  store.cases[idx] = {
+    ...store.cases[idx],
+    status: statusToSave,
+    writtenInterviews,
+    scheduledInterviews,
+    updatedAt: now,
+  };
+  writeLocalStore(store);
+  return store.cases[idx];
+}
+
+export async function createWrittenInterviewRequest(
+  code: string,
+  orgId: string,
+  input: { title?: string; introNote?: string; questions: string[] }
+): Promise<SupportCase | null> {
+  const [found, orgs] = await Promise.all([getCaseByCode(code), listOrganizations()]);
+  if (!found) return null;
+  const org = orgs.find((o) => o.id === orgId && o.verified);
+  if (!org) return null;
+
+  const cleanQuestions = input.questions
+    .map((q) => q.trim())
+    .filter((q) => q.length > 0)
+    .slice(0, 10);
+  if (cleanQuestions.length === 0) return null;
+
+  const now = new Date().toISOString();
+  const interview: WrittenInterview = {
+    id: `wi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orgId: org.id,
+    orgName: org.name,
+    title: input.title?.trim() || 'Additional Information Request',
+    introNote:
+      input.introNote?.trim() ||
+      'Please answer only what feels safe for you to share. Your identity stays protected under your case code.',
+    status: 'awaiting_reporter',
+    items: cleanQuestions.map((q, idx) => ({
+      id: `q-${idx + 1}-${Date.now().toString(36)}`,
+      question: q,
+    })),
+    createdAt: now,
+  };
+
+  const nextWritten = [...(found.writtenInterviews || []), interview];
+  return persistCaseInterviews(found, nextWritten, found.scheduledInterviews || []);
+}
+
+export async function answerWrittenInterview(
+  code: string,
+  interviewId: string,
+  answers: Array<{ itemId: string; answer: string }>
+): Promise<SupportCase | null> {
+  const found = await getCaseByCode(code);
+  if (!found) return null;
+
+  const list = [...(found.writtenInterviews || [])];
+  const idx = list.findIndex((wi) => wi.id === interviewId);
+  if (idx === -1) return null;
+
+  const now = new Date().toISOString();
+  const answerMap = new Map(
+    answers.map((a) => [a.itemId, a.answer.trim()])
+  );
+
+  const prev = list[idx];
+  const updatedItems = prev.items.map((item) => {
+    const resp = answerMap.get(item.id);
+    if (resp && resp.length > 0) {
+      return { ...item, answer: resp, answeredAt: now };
+    }
+    return item;
+  });
+
+  list[idx] = {
+    ...prev,
+    status: 'answered',
+    items: updatedItems,
+    answeredAt: now,
+  };
+
+  return persistCaseInterviews(found, list, found.scheduledInterviews || []);
+}
+
+export async function reviewWrittenInterview(
+  code: string,
+  orgId: string,
+  interviewId: string,
+  reviewNote?: string
+): Promise<SupportCase | null> {
+  const found = await getCaseByCode(code);
+  if (!found) return null;
+
+  const list = [...(found.writtenInterviews || [])];
+  const idx = list.findIndex((wi) => wi.id === interviewId && wi.orgId === orgId);
+  if (idx === -1) return null;
+
+  const now = new Date().toISOString();
+  list[idx] = {
+    ...list[idx],
+    status: 'reviewed',
+    reviewNote: reviewNote?.trim() || list[idx].reviewNote,
+    reviewedAt: now,
+  };
+
+  return persistCaseInterviews(found, list, found.scheduledInterviews || []);
+}
+
+export async function sendScheduledInterviewInvite(
+  code: string,
+  orgId: string,
+  input: {
+    purpose: string;
+    channel: InterviewChannel;
+    slotLabels: string[];
+  }
+): Promise<SupportCase | null> {
+  const [found, orgs] = await Promise.all([getCaseByCode(code), listOrganizations()]);
+  if (!found) return null;
+  const org = orgs.find((o) => o.id === orgId && o.verified);
+  if (!org) return null;
+
+  const cleanSlots = input.slotLabels
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+    .slice(0, 6);
+  if (!input.purpose.trim() || cleanSlots.length === 0) return null;
+
+  const now = new Date().toISOString();
+  const invite: ScheduledInterview = {
+    id: `si-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    orgId: org.id,
+    orgName: org.name,
+    purpose: input.purpose.trim(),
+    channel: input.channel,
+    status: 'invited',
+    offeredSlots: cleanSlots.map((label, idx) => ({
+      id: `slot-${idx + 1}-${Date.now().toString(36)}`,
+      label,
+    })),
+    createdAt: now,
+  };
+
+  const nextScheduled = [...(found.scheduledInterviews || []), invite];
+  return persistCaseInterviews(found, found.writtenInterviews || [], nextScheduled);
+}
+
+export async function respondToScheduledInterview(
+  code: string,
+  interviewId: string,
+  input: { decision: 'confirm' | 'decline'; slotId?: string; reporterNote?: string }
+): Promise<SupportCase | null> {
+  const found = await getCaseByCode(code);
+  if (!found) return null;
+
+  const list = [...(found.scheduledInterviews || [])];
+  const idx = list.findIndex((si) => si.id === interviewId);
+  if (idx === -1) return null;
+
+  const prev = list[idx];
+  const now = new Date().toISOString();
+
+  if (input.decision === 'decline') {
+    list[idx] = {
+      ...prev,
+      status: 'declined',
+      reporterNote: input.reporterNote?.trim() || undefined,
+    };
+    return persistCaseInterviews(found, found.writtenInterviews || [], list);
+  }
+
+  const chosen = prev.offeredSlots.find((s) => s.id === input.slotId);
+  if (!chosen) return null;
+
+  const confCode = `APT-${found.code.replace('ALW-', '')}-${Math.floor(100 + Math.random() * 900)}`;
+  list[idx] = {
+    ...prev,
+    status: 'confirmed',
+    selectedSlot: chosen,
+    confirmationCode: confCode,
+    reporterNote: input.reporterNote?.trim() || undefined,
+    confirmedAt: now,
+  };
+
+  const nextCaseStatus: CaseStatus =
+    found.status === 'submitted' || found.status === 'under_review'
+      ? 'accepted'
+      : found.status;
+
+  return persistCaseInterviews(
+    found,
+    found.writtenInterviews || [],
+    list,
+    nextCaseStatus
+  );
+}
+
+export async function completeScheduledInterview(
+  code: string,
+  orgId: string,
+  interviewId: string,
+  input: { investigatorNotes: string; outcomeSummary: string }
+): Promise<SupportCase | null> {
+  const found = await getCaseByCode(code);
+  if (!found) return null;
+
+  const list = [...(found.scheduledInterviews || [])];
+  const idx = list.findIndex((si) => si.id === interviewId && si.orgId === orgId);
+  if (idx === -1) return null;
+
+  const now = new Date().toISOString();
+  list[idx] = {
+    ...list[idx],
+    status: 'completed',
+    investigatorNotes: input.investigatorNotes.trim(),
+    outcomeSummary: input.outcomeSummary.trim(),
+    completedAt: now,
+  };
+
+  const nextCaseStatus: CaseStatus =
+    found.status === 'submitted' ||
+    found.status === 'under_review' ||
+    found.status === 'accepted'
+      ? 'contact_made'
+      : found.status;
+
+  return persistCaseInterviews(
+    found,
+    found.writtenInterviews || [],
+    list,
+    nextCaseStatus
+  );
 }
 
 export async function addMessageToCase(

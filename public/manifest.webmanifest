@@ -1,0 +1,21 @@
+{
+  "name": "Kelela - Safe Survivor Support",
+  "short_name": "Kelela",
+  "description": "Private, multilingual survivor support with offline access to emergency hotlines and verified resources.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#9E199A",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
