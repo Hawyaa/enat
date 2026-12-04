@@ -19,12 +19,19 @@
   "navigation": {
     "home": "መነሻ",
     "emergency": "ድንገተኛ",
+    "report": "ሪፖርት",
+    "my_case": "ጉዳዬ",
+    "resources": "ድጋፎች",
+    "org_portal": "የድርጅት ፖርታል",
+    "quick_exit": "ፈጣን መውጫ",
     "safe_path": "አስተማማኝ መንገድ",
     "payment": "ክፍያ",
     "language": "ቋንቋ",
     "women_for_women": "ሴቶች ለሴቶች",
     "subscriptions": "ምዝገባዎች",
-    "ask_for_help": "እርዳታ ይጠይቁ"
+    "ask_for_help": "እርዳታ ይጠይቁ",
+    "login": "ግባ",
+    "logout": "ውጣ"
   },
   "payment": {
     "page_title": "ክፍያ ያጠናቅቁ",

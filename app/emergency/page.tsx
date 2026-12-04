@@ -1,9 +1,19 @@
 "use client";
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaExclamationTriangle, FaPhone, FaMapMarkerAlt, FaShieldAlt, FaMicrophone, FaStop, FaPaperPlane, FaCheck, FaHeart } from 'react-icons/fa';
+import {
+  FaExclamationTriangle,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaMicrophone,
+  FaStop,
+  FaPaperPlane,
+  FaCheck,
+  FaHeart,
+} from 'react-icons/fa';
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { stripFileMetadata } from '@/utils/stripMetadata';
 
 const FeedbackModal = ({ isOpen, title, message, type, onClose, primaryAction, secondaryAction }: any) => {
   const iconColor = type === 'success' ? 'text-emerald-600 bg-emerald-100' : type === 'warning' ? 'text-amber-600 bg-amber-100' : 'text-blue-600 bg-blue-100';
@@ -81,12 +91,11 @@ export default function EmergencyPage() {
   const [safetyCheckOpen, setSafetyCheckOpen] = useState(false);
   const [safetyCheckTime, setSafetyCheckTime] = useState(8);
   const [safetyCheckAnswered, setSafetyCheckAnswered] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const safetyCheckTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = 'unset'; }; }, []);
 
   useEffect(() => {
     return () => {
@@ -151,6 +160,35 @@ export default function EmergencyPage() {
 
     try {
       const { lat, lng } = await fetchLocation();
+      setLocation({ lat, lng });
+
+      let sosEvidence = null;
+      if (audioBlob) {
+        try {
+          const audioFile = new File([audioBlob], `sos-voice-${Date.now()}.wav`, {
+            type: audioBlob.type || 'audio/wav',
+          });
+          sosEvidence = await stripFileMetadata(audioFile, 'sos');
+        } catch {
+          sosEvidence = null;
+        }
+      }
+
+      // Preserve real SOS message, voice recording, and coordinates in sessionStorage
+      try {
+        sessionStorage.setItem(
+          'alewlsh_sos_draft',
+          JSON.stringify({
+            message: textMessage.trim(),
+            evidence: sosEvidence,
+            area: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+            createdAt: new Date().toISOString(),
+          })
+        );
+      } catch {
+        // Ignore storage quota issues
+      }
+
       const formData = new FormData();
       formData.append('userId', 'e4838f25-4d3c-4fa7-9703-68a37b06163d');
       formData.append('latitude', lat.toString());
@@ -168,7 +206,7 @@ export default function EmergencyPage() {
       setTextMessage('');
       audioChunksRef.current = [];
 
-      showFeedback("We're On It 💜", "Alert sent. Help is on the way.", 'success', {
+      showFeedback("We're On It 💜", "Alert sent to nearby verified responders.", 'success', {
         primary: { label: "Understood", onClick: () => { setFeedbackModal({ isOpen: false }); setTimeout(() => { if (!safetyCheckAnswered) setSafetyCheckOpen(true); }, 300); } }
       });
     } catch (err) {
@@ -178,12 +216,20 @@ export default function EmergencyPage() {
     }
   };
 
+  const handleShareSafeLocation = async () => {
+    const coords = location || (await fetchLocation());
+    setLocation(coords);
+    setLocationNotice(
+      `Approximate safe location ready (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`
+    );
+  };
+
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-rose-50 overflow-hidden relative">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-rose-50 relative py-8 px-4 sm:px-8">
       <motion.div className="absolute top-20 left-20 w-[500px] h-[500px] bg-purple-300/20 rounded-full blur-3xl pointer-events-none" animate={{ x: [0, 50, 0], y: [0, -40, 0] }} transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
       <motion.div className="absolute bottom-20 right-20 w-[600px] h-[600px] bg-pink-300/20 rounded-full blur-3xl pointer-events-none" animate={{ x: [0, -50, 0], y: [0, 40, 0] }} transition={{ duration: 16, repeat: Infinity, ease: "easeInOut", delay: 2 }} />
 
-      <div className="h-full max-w-7xl mx-auto px-8 py-4 flex items-center justify-center relative z-10">
+      <div className="max-w-7xl mx-auto flex flex-col gap-8 relative z-10">
         <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           
           {/* LEFT SIDE */}
@@ -203,19 +249,29 @@ export default function EmergencyPage() {
 
             {/* Quick Actions */}
             <div className="grid grid-cols-2 gap-4">
-              <motion.button className="flex flex-col items-center gap-3 p-5 bg-white/80 backdrop-blur-xl rounded-3xl shadow-md border border-white/60 hover:shadow-lg transition-all" whileHover={{ scale: 1.03, y: -3 }} whileTap={{ scale: 0.98 }} onClick={() => window.location.href = 'tel:911'}>
+              <motion.a href="tel:991" className="flex flex-col items-center gap-3 p-5 bg-white/80 backdrop-blur-xl rounded-3xl shadow-md border border-white/60 hover:shadow-lg transition-all" whileHover={{ scale: 1.03, y: -3 }} whileTap={{ scale: 0.98 }}>
                 <div className="p-3 bg-rose-100 rounded-2xl">
                   <FaPhone className="w-6 h-6 text-rose-600" />
                 </div>
-                <span className="text-base font-semibold text-gray-900">{t('emergency.call_button')}</span>
-              </motion.button>
-              <motion.button className="flex flex-col items-center gap-3 p-5 bg-white/80 backdrop-blur-xl rounded-3xl shadow-md border border-white/60 hover:shadow-lg transition-all" whileHover={{ scale: 1.03, y: -3 }} whileTap={{ scale: 0.98 }} onClick={() => location && window.open(`https://maps.google.com/?q=${location.lat},${location.lng}`, '_blank')}>
+                <span className="text-base font-semibold text-gray-900">{t('emergency.call_button')} (991)</span>
+              </motion.a>
+              <motion.button type="button" className="flex flex-col items-center gap-3 p-5 bg-white/80 backdrop-blur-xl rounded-3xl shadow-md border border-white/60 hover:shadow-lg transition-all" whileHover={{ scale: 1.03, y: -3 }} whileTap={{ scale: 0.98 }} onClick={handleShareSafeLocation}>
                 <div className="p-3 bg-purple-100 rounded-2xl">
                   <FaMapMarkerAlt className="w-6 h-6 text-purple-600" />
                 </div>
                 <span className="text-base font-semibold text-gray-900">{t('emergency.location_button')}</span>
               </motion.button>
             </div>
+            {locationNotice && (
+              <p className="text-xs font-medium text-purple-800 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2">
+                {locationNotice}
+              </p>
+            )}
+            {error && (
+              <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2">
+                {error}
+              </p>
+            )}
 
             {/* Voice & Message */}
             <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-6 shadow-lg border border-white/60 space-y-5">
@@ -296,7 +352,7 @@ export default function EmergencyPage() {
       </div>
 
       <FeedbackModal {...feedbackModal} onClose={() => setFeedbackModal({ isOpen: false })} />
-      <SafetyCheckModal isOpen={safetyCheckOpen} question="How's your cat doing? 🐱" onAnswer={handleSafetyCheckAnswer} timeLeft={safetyCheckTime} />
+      <SafetyCheckModal isOpen={safetyCheckOpen} question="Are you safe right now? Reply 'sunflower' if this alert was accidental." onAnswer={handleSafetyCheckAnswer} timeLeft={safetyCheckTime} />
     </div>
   );
 }

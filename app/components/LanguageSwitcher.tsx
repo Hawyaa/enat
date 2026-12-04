@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English' },
   { code: 'am', label: 'አማ', name: 'Amharic' },
+  { code: 'om', label: 'OM', name: 'Afaan Oromo' },
 ] as const;
 
 export default function LanguageSwitcher() {
@@ -17,8 +18,8 @@ export default function LanguageSwitcher() {
     <div className="relative">
       <select
         value={language}
-        onChange={(e) => setLanguage(e.target.value as 'en' | 'am')}
-        className="appearance-none bg-[#9E199A]/10 border border-[#9E199A]/30 rounded-lg px-3 py-1.5 text-xs font-medium text-[#653126] focus:outline-none focus:ring-2 focus:ring-[#9E199A]/50 cursor-pointer"
+        onChange={(e) => setLanguage(e.target.value as 'en' | 'am' | 'om')}
+        className="appearance-none bg-[#9E199A]/10 border border-[#9E199A]/30 rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium text-[#653126] focus:outline-none focus:ring-2 focus:ring-[#9E199A]/50 cursor-pointer"
         aria-label={t('common.current_language') || 'Language'}
       >
         {LANGUAGES.map((lang) => (

@@ -1,15 +1,57 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { FaShieldAlt, FaHeart, FaUsers } from 'react-icons/fa';
+import Link from 'next/link';
+import AskForHelpModal from '@/app/components/AskForHelpModal';
+import SurvivorAssistant from '@/app/components/SurvivorAssistant';
+import {
+  FaShieldAlt,
+  FaHeart,
+  FaUsers,
+  FaMicrophone,
+  FaCheckCircle,
+  FaLock,
+  FaArrowRight,
+} from 'react-icons/fa';
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    title: 'Tell once',
+    description:
+      'Share your story by voice or text, or upload proof. AI organizes it so you never have to repeat yourself.',
+    Icon: FaMicrophone,
+    iconWrapperClass: 'bg-purple-100 text-purple-700',
+    borderClass: 'border-purple-100',
+  },
+  {
+    title: 'Organizations review',
+    description:
+      'Verified clinics, legal aid, and shelters see only the summary they need to offer the right help.',
+    Icon: FaCheckCircle,
+    iconWrapperClass: 'bg-emerald-100 text-emerald-700',
+    borderClass: 'border-emerald-100',
+  },
+  {
+    title: 'You choose who knows your name',
+    description:
+      'Stay anonymous, share first name only, or reveal full details per organization—with a switch to withdraw anytime.',
+    Icon: FaLock,
+    iconWrapperClass: 'bg-rose-100 text-rose-700',
+    borderClass: 'border-rose-100',
+  },
+];
 
 export default function HomeHero() {
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
+
   return (
-    <section
-      id="home-hero"
-      className="relative pt-14 pb-10 px-6 md:px-10 w-full overflow-hidden"
-    >
+    <div className="w-full">
+      <section
+        id="home-hero"
+        className="relative pt-14 pb-10 px-6 md:px-10 w-full overflow-hidden"
+      >
       {/* Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 -z-10" />
       
@@ -122,6 +164,8 @@ export default function HomeHero() {
               transition={{ delay: 0.7, duration: 0.8 }}
             >
               <motion.button
+                type="button"
+                onClick={() => setHelpModalOpen(true)}
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden"
@@ -136,6 +180,12 @@ export default function HomeHero() {
               </motion.button>
 
               <motion.button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById('how-it-works')
+                    ?.scrollIntoView({ behavior: 'smooth' })
+                }
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 className="px-8 py-4 bg-white text-gray-900 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl border-2 border-gray-200 hover:border-purple-300 transition-all duration-300"
@@ -288,5 +338,68 @@ export default function HomeHero() {
         </svg>
       </div>
     </section>
+
+      {/* How It Works Section */}
+      <section
+        id="how-it-works"
+        className="relative py-16 px-6 md:px-10 bg-gradient-to-b from-purple-50/40 via-white to-pink-50/30"
+      >
+        <div className="max-w-7xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 md:p-10 border border-purple-100 shadow-xl"
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-bold text-gray-900">
+                  How it works
+                </h2>
+                <p className="text-gray-600 mt-1">
+                  Private, trauma-informed support with zero account required.
+                </p>
+              </div>
+              <Link
+                href="/my-case"
+                className="inline-flex items-center gap-2 font-semibold text-purple-700 hover:text-pink-600 hover:underline transition-colors"
+              >
+                <span>Already have a case code?</span>
+                <FaArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {HOW_IT_WORKS_STEPS.map(
+                ({ title, description, Icon, iconWrapperClass, borderClass }) => (
+                  <div
+                    key={title}
+                    className={`p-6 rounded-2xl bg-purple-50/40 border ${borderClass} flex flex-col gap-3 hover:shadow-md transition-shadow`}
+                  >
+                    <span
+                      className={`w-11 h-11 rounded-xl ${iconWrapperClass} flex items-center justify-center`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+                    <p className="text-sm md:text-base text-gray-600 leading-relaxed">
+                      {description}
+                    </p>
+                  </div>
+                )
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <AskForHelpModal
+        isOpen={helpModalOpen}
+        onClose={() => setHelpModalOpen(false)}
+      />
+
+      <SurvivorAssistant />
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-type Language = 'en' | 'am';
+type Language = 'en' | 'am' | 'om';
 
 interface LanguageContextType {
   language: Language;
@@ -15,12 +15,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 // Import translations
 import enTranslations from '@/lib/translations/en.json';
 import amTranslations from '@/lib/translations/am.json';
+import omTranslations from '@/lib/translations/om.json';
 
 type TranslationObject = Record<string, unknown>;
 
 const translations: { [lang in Language]: TranslationObject } = {
   en: enTranslations as unknown as TranslationObject,
   am: amTranslations as unknown as TranslationObject,
+  om: omTranslations as unknown as TranslationObject,
 };
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
@@ -28,7 +30,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => {
     if (typeof window !== 'undefined') {
       const savedLanguage = localStorage.getItem('language') as Language;
-      if (savedLanguage && (savedLanguage === 'en' || savedLanguage === 'am')) {
+      if (savedLanguage && (savedLanguage === 'en' || savedLanguage === 'am' || savedLanguage === 'om')) {
         return savedLanguage;
       }
     }

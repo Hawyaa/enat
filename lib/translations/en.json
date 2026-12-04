@@ -19,12 +19,19 @@
   "navigation": {
     "home": "Home",
     "emergency": "Emergency",
+    "report": "Report",
+    "my_case": "My Case",
+    "resources": "Resources",
+    "org_portal": "Org Portal",
+    "quick_exit": "Quick Exit",
     "safe_path": "Safe Path",
     "payment": "Payment",
     "language": "Language",
     "women_for_women": "Women for Women",
     "subscriptions": "Subscriptions",
-    "ask_for_help": "Ask for Help"
+    "ask_for_help": "Ask for Help",
+    "login": "Login",
+    "logout": "Logout"
   },
   "payment": {
     "page_title": "Complete Payment",
