@@ -1,6 +1,7 @@
 // app/api/safety/bot-chat/route.ts
 import { NextResponse } from "next/server";
 import OpenAI, { APIError, APIConnectionError, RateLimitError } from "openai";
+import { isObviousOutOfTopicQuery } from "@/lib/offlineSupport";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -74,7 +75,7 @@ const FAQ_DATABASE: FAQEntry[] = [
   },
   {
     keywords: ["free", "cost", "money", "pay"],
-    question: "Is Kelela free to use?",
+    question: "Is Tsema free to use?",
     answer: "Core safety features (SOS, 2 contacts, basic alerts) are FREE forever. Premium (99 ETB/month) unlocks advanced features like unlimited contacts and AI Safe Path. 💜",
     answerPremium: "You're enjoying Premium! Core safety is always free for all users. Your Premium subscription supports our mission to keep Ethiopian women safe. 💜"
   },
@@ -93,7 +94,7 @@ const FAQ_DATABASE: FAQEntry[] = [
   {
     keywords: ["followed", "stalk", "stalking", "harass", "harassment"],
     question: "What should I do if I feel followed?",
-    answer: "1) Go to a busy, well-lit place immediately. 2) Call a trusted contact. 3) Use Kelela SOS if you feel threatened. 4) Note landmarks and descriptions. You deserve to feel safe. 💜",
+    answer: "1) Go to a busy, well-lit place immediately. 2) Call a trusted contact. 3) Use Tsema SOS if you feel threatened. 4) Note landmarks and descriptions. You deserve to feel safe. 💜",
     answerPremium: "1) Go to a busy place now. 2) Trigger SOS for instant alerts. 3) Your location is tracked continuously. 4) Audio evidence is automatically recorded. Help is on the way. 💜"
   }
 ];
@@ -157,9 +158,10 @@ ${premiumContext}
 User asked: "${message}"
 
 Respond with:
+• STRICTLY stay on-topic: ONLY answer questions about personal safety, safe routes, emergency SOS, Tsema features, and survivor support. Politely refuse unrelated topics (politics/presidents, trivia, coding, sports, etc.) and redirect to safety.
 • Empathetic, warm tone (use "you", "love", "sister" naturally)
 • Practical, actionable safety advice
-• If risk-related, mention Kelela features (SOS, Safe Path, contacts)
+• If risk-related, mention Tsema features (SOS, Safe Path, contacts)
 • If Premium: give specific, location-aware advice
 • If Free: give general advice + gently mention Premium benefits
 • Keep response under 300 characters
@@ -196,6 +198,13 @@ export async function POST(req: Request): Promise<NextResponse<BotChatResponse |
 
     if (!message) {
       return NextResponse.json({ error: "Message required" }, { status: 400 });
+    }
+
+    if (isObviousOutOfTopicQuery(message)) {
+      return NextResponse.json<BotChatResponse>({
+        reply: "I'm Tsema's Safety Sister (Let Her Be Heard) — I only help with personal safety, safe routes, emergency SOS, and support resources. Ask me anything about staying safe! 💜",
+        source: 'faq'
+      });
     }
 
     // === LAYER 1: FAQ Match (Instant, No API Cost) ===

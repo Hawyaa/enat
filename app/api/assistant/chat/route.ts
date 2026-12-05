@@ -8,6 +8,7 @@ import {
   ConversationTurn,
 } from '@/services/intentAnalyzer';
 import { SupportResource } from '@/lib/resourceTypes';
+import { isObviousOutOfTopicQuery } from '@/lib/offlineSupport';
 
 interface AssistantModelOutput {
   reply: string;
@@ -28,6 +29,18 @@ const CLARIFICATION_EXAMPLES: Record<AssistantLang, string> = {
   en: 'Sorry, I did not clearly understand your message. Could you share a little more about what help or information you are looking for?',
   am: 'ይቅርታ፣ ጥያቄዎን በግልጽ አልተረዳሁትም። ምን ዓይነት እርዳታ ወይም መረጃ እንደሚፈልጉ በቀላል ቃላት እንደገና ሊገልጹልኝ ይችላሉ?',
   om: 'Dhiifama, ergaa keessan sirriitti hin hubanne. Maaloo gargaarsa yookaan odeeffannoo akkamii akka barbaaddan irra deebi’aa naaf ibsaa.',
+};
+
+const OUT_OF_SCOPE_REPLIES: Record<AssistantLang, string> = {
+  en: "I'm Tsema's support assistant (Let Her Be Heard). I can only help with personal safety, emergency SOS, safe shelter, medical care, legal aid, emotional support, and using Tsema — I cannot answer unrelated topics like politics or general trivia. How can I support your safety today?",
+  am: 'እኔ የትሰማ (ድምጿ ይሰማ) የድጋፍ ረዳት ነኝ፤ መመለስ የምችለው ስለ ግል ደህንነት፣ የአደጋ ጊዜ እርዳታ፣ መጠለያ፣ ህክምና፣ የህግ ድጋፍ፣ የስነ-ልቦና ምክር እና ስለ ትሰማ አገልግሎት ብቻ ነው። ከዚህ ውጭ ያሉ እንደ ፖለቲካ ወይም አጠቃላይ እውቀት ያሉ ጥያቄዎችን መመለስ አልችልም። ዛሬ በደህንነትዎ ረገድ በምን ልርዳዎ?',
+  om: "Ani gargaaraa Tsema (Sagaleen Ishee Haa Dhaga'amu) ti; waan waa'ee nageenya dhuunfaa, gargaarsa balaa hatattamaa, dahoo nagaa, yaala fayyaa, gargaarsa seeraa, deeggarsa xiinsammuu fi itti fayyadama Tsema qofa irratti gargaarsa kenna. Gaaffiiwwan kana irraa ala ta'an kan akka siyaasaa ykn odeeffannoo waliigalaa deebisuu hin danda'u. Har'a nageenya keessaniif maaliin isin gargaaru?",
+};
+
+const OUT_OF_SCOPE_NOTE: Record<AssistantLang, string> = {
+  en: 'Tsema AI responds strictly within survivor safety, shelter, medical, legal, and emotional support topics.',
+  am: 'የትሰማ AI ምላሽ የሚሰጠው በደህንነት፣ በመጠለያ፣ በህክምና፣ በህግ እና በድጋፍ ርዕሶች ላይ ብቻ ነው።',
+  om: "Tsema AI mata duree nageenyaa, dahoo, yaala, seeraa fi deeggarsaa qofa irratti deebisa.",
 };
 
 const FOREIGN_SCRIPT_REGEX =
@@ -230,9 +243,41 @@ export async function POST(req: Request) {
     const uiLang: AssistantLang =
       body.language === 'am' || body.language === 'om' ? body.language : 'en';
 
+    // Deterministic topic-scope check before expensive calls
+    if (isObviousOutOfTopicQuery(lastUserTurn.content)) {
+      const quickLang: AssistantLang = /[\u1200-\u137F]/.test(lastUserTurn.content)
+        ? 'am'
+        : /\b(pirezidaant|ameerikaa|kubbaa)\b/i.test(lastUserTurn.content)
+        ? 'om'
+        : uiLang;
+      return NextResponse.json({
+        reply: OUT_OF_SCOPE_REPLIES[quickLang],
+        detectedLanguage: quickLang,
+        needsClarification: false,
+        crisisLevel: 'none',
+        recommendedResources: [],
+        offerHumanSupport: false,
+        detectedSupportAreas: [],
+        groundingNote: OUT_OF_SCOPE_NOTE[quickLang],
+      });
+    }
+
     // STAGE 1: Understand intent, context carry-over, typos, multi-needs, & crisis BEFORE replying
     const intent = await analyzeSurvivorIntent(turns, uiLang);
     const activeLang = intent.detectedLanguage;
+
+    if (intent.isOutOfScope) {
+      return NextResponse.json({
+        reply: OUT_OF_SCOPE_REPLIES[activeLang],
+        detectedLanguage: activeLang,
+        needsClarification: false,
+        crisisLevel: 'none',
+        recommendedResources: [],
+        offerHumanSupport: false,
+        detectedSupportAreas: [],
+        groundingNote: OUT_OF_SCOPE_NOTE[activeLang],
+      });
+    }
 
     // STAGE 2: Intent-grounded RAG retrieval + location/freshness checks
     const retrieval = await retrieveVerifiedResourcesForIntent(intent, 4);
@@ -265,7 +310,11 @@ export async function POST(req: Request) {
       avoidRepeatingOpeners: recentOpeners,
     };
 
-    const systemInstruction = `You are Kelela's AI Survivor Support Assistant — a compassionate, intelligent, multilingual survivor support guide in Ethiopia (not a doctor, therapist, lawyer, or emergency dispatcher).
+    const systemInstruction = `You are Tsema's AI Survivor Support Assistant ("Let Her Be Heard") — a compassionate, intelligent, multilingual survivor support guide in Ethiopia (not a doctor, therapist, lawyer, or emergency dispatcher).
+
+STRICT TOPIC SCOPE RULE (CRITICAL):
+- You ONLY respond to topics related to Tsema and survivor support: personal safety, emergency SOS/police (991/7755), domestic/gender-based violence, harassment, emotional distress/trauma, safe shelter, medical/72h forensic care, legal aid/protection orders, counseling, social support, or how to use Tsema.
+- If the user asks about ANYTHING out of topic (e.g., world politics, "who is the president of America", celebrities, sports, weather, coding, math homework, recipes, general trivia), you MUST politely refuse to answer the off-topic question and explain in ${LANGUAGE_LABELS[activeLang]} that Tsema AI only assists with safety, shelter, medical, legal, and survivor support. NEVER provide the off-topic factual answer.
 
 LANGUAGE RULE:
 - Reply strictly in ${LANGUAGE_LABELS[activeLang]}. Do NOT mix languages unnecessarily.

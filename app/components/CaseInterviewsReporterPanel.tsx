@@ -9,6 +9,7 @@ import {
   FaTimesCircle,
 } from 'react-icons/fa';
 import { InterviewChannel, SupportCase } from '@/lib/caseTypes';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface CaseInterviewsReporterPanelProps {
   caseData: SupportCase;
@@ -25,6 +26,7 @@ export default function CaseInterviewsReporterPanel({
   caseData,
   onCaseUpdated,
 }: CaseInterviewsReporterPanelProps) {
+  const { t } = useLanguage();
   const writtenList = caseData.writtenInterviews || [];
   const scheduledList = caseData.scheduledInterviews || [];
 
@@ -174,10 +176,8 @@ export default function CaseInterviewsReporterPanel({
                     }`}
                   >
                     {wi.status === 'awaiting_reporter'
-                      ? 'Information requested'
-                      : wi.status === 'answered'
-                      ? 'Submitted · Under review'
-                      : 'Reviewed by investigator'}
+                      ? t('interviews.waiting_badge')
+                      : t('interviews.answered_badge')}
                   </span>
                 </div>
 
@@ -204,13 +204,13 @@ export default function CaseInterviewsReporterPanel({
                               },
                             }))
                           }
-                          placeholder="Write your anonymous response (or leave blank if you prefer not to answer)..."
+                          placeholder={t('interviews.answer_ph')}
                           className="w-full p-2.5 rounded-xl bg-white border border-purple-200 text-xs text-gray-900 focus:outline-none focus:border-purple-500"
                         />
                       ) : (
                         <p className="text-xs text-gray-800 bg-white p-2.5 rounded-xl border border-purple-100">
                           {item.answer || (
-                            <span className="text-gray-400 italic">Skipped</span>
+                            <span className="text-gray-400 italic">—</span>
                           )}
                         </p>
                       )}
@@ -232,11 +232,7 @@ export default function CaseInterviewsReporterPanel({
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold disabled:opacity-50"
                     >
                       <FaPaperPlane className="w-3 h-3" />
-                      <span>
-                        {submittingId === wi.id
-                          ? 'Submitting...'
-                          : 'Submit Anonymous Answers'}
-                      </span>
+                      <span>{t('interviews.submit_answer')}</span>
                     </button>
                   </div>
                 )}
@@ -258,7 +254,7 @@ export default function CaseInterviewsReporterPanel({
           <div className="flex items-center gap-2 border-b border-purple-100 pb-2.5">
             <FaCalendarCheck className="w-4 h-4 text-purple-700" />
             <h2 className="text-base font-bold text-gray-900">
-              Scheduled Interview Invitations ({scheduledList.length})
+              {t('interviews.meetings_title')} ({scheduledList.length})
             </h2>
           </div>
 
@@ -287,12 +283,12 @@ export default function CaseInterviewsReporterPanel({
                     }`}
                   >
                     {si.status === 'invited'
-                      ? 'Choose time or decline'
+                      ? t('interviews.proposed_badge')
                       : si.status === 'confirmed'
-                      ? 'Confirmed'
+                      ? t('interviews.confirmed_badge')
                       : si.status === 'declined'
-                      ? 'Declined'
-                      : 'Completed'}
+                      ? t('interviews.declined_badge')
+                      : t('interviews.confirmed_badge')}
                   </span>
                 </div>
 
@@ -347,7 +343,7 @@ export default function CaseInterviewsReporterPanel({
                         className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <FaCheckCircle className="w-3.5 h-3.5" />
-                        <span>Participate &amp; Confirm Time</span>
+                        <span>{t('interviews.confirm_btn')}</span>
                       </button>
 
                       <button
@@ -357,7 +353,7 @@ export default function CaseInterviewsReporterPanel({
                         className="px-3.5 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-gray-50"
                       >
                         <FaTimesCircle className="w-3.5 h-3.5" />
-                        <span>No thanks (written only)</span>
+                        <span>{t('interviews.decline_btn')}</span>
                       </button>
                     </div>
                   </div>

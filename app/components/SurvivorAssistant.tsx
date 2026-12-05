@@ -46,9 +46,9 @@ interface RecordedVoiceClip {
 }
 
 const OPENING_MESSAGES: Record<AssistantLang, string> = {
-  en: "Hello. I'm your AI support assistant. You can talk to me about anything you need help with. Whether you need emotional support, healthcare, legal assistance, shelter, or simply someone to help you understand your options, I'm here to guide you. You can type or speak. You don't have to explain everything at once.",
-  am: 'ሰላም። እኔ የከለላ የድጋፍ ረዳት ነኝ። ስሜታዊ ድጋፍ፣ ህክምና፣ የህግ እርዳታ፣ መጠለያ ወይም አማራጮችሽን ለመረዳት የምትፈልጊውን ማንኛውንም ነገር ማውራት ትችያለሽ። መጻፍ ወይም መናገር ትችያለሽ፤ ሁሉንም ነገር በአንድ ጊዜ ማስረዳት አይጠበቅብሽም።',
-  om: "Akkam. Ani gargaaraa AI deeggarsa keetiiti. Waa'ee deeggarsa miiraa, yaala fayyaa, gargaarsa seeraa, bakka jireenyaa nagaa, ykn filannoowwan kee hubachuuf waan barbaaddu hunda na waliin haasa'uu dandeessa. Barreessuu ykn dubbachuu dandeessa; waan hunda al tokkotti ibsuun si hin barbaachisu.",
+  en: "Hello. I'm Tsema's AI support assistant (Let Her Be Heard). I can help with emotional support, healthcare, legal assistance, shelter, emergency safety, or reporting a case. You can type or speak in your own words.",
+  am: 'ሰላም። እኔ የትሰማ (ድምጿ ይሰማ) የድጋፍ ረዳት ነኝ። ስለ ስሜታዊ ድጋፍ፣ ህክምና፣ የህግ እርዳታ፣ መጠለያ፣ የአደጋ ጊዜ ጥበቃ ወይም ጉዳይ ስለማስመዝገብ ብቻ ልረዳዎ እችላለሁ። መጻፍ ወይም መናገር ይችላሉ።',
+  om: "Akkam. Ani gargaaraa AI Tsema (Sagaleen Ishee Haa Dhaga'amu) ti. Waa'ee deeggarsa miiraa, yaala fayyaa, gargaarsa seeraa, dahoo nagaa, eegumsa balaa hatattamaa ykn dhimma gabaasuu qofa irratti sin gargaara. Barreessuu ykn dubbachuu dandeessa.",
 };
 
 const PLACEHOLDERS: Record<AssistantLang, string> = {

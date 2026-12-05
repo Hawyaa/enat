@@ -49,9 +49,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language;
     const titles: Record<Language, string> = {
-      en: 'Kelela — Safe Shelter & Protection',
-      am: 'ከለላ — ጥበቃ፣ መጠለያ እና ደህንነት',
-      om: 'Kelela — Eegumsa, Dahoo fi Deeggarsa Nagaa',
+      en: 'Tsema — Let Her Be Heard',
+      am: 'ትሰማ — ድምጿ ይሰማ',
+      om: "Tsema — Sagaleen Ishee Haa Dhaga'amu",
     };
     document.title = titles[language];
   }, [language]);

@@ -6,6 +6,23 @@ const OFFLINE_REPORTS_KEY = 'kelela_offline_reports_v1';
 const TRUSTED_CONTACTS_KEY = 'kelela_trusted_contacts_v1';
 const OFFLINE_PANICS_KEY = 'kelela_offline_panic_v1';
 
+export function isObviousOutOfTopicQuery(text: string): boolean {
+  const q = text.trim();
+  if (!q) return false;
+  // Never block if any safety, survivor support, or Tsema keyword is present
+  const safetyContextRe =
+    /(tsema|kelela|sos|991|7755|safe|safety|shelter|abuse|violen|assault|rape|harass|stalk|danger|threat|help|legal|lawyer|hospital|clinic|medic|counsel|psych|trauma|emergenc|report|case|protect|rights|woman|women|girl|girlfriend|wife|husband|family|police|ፕሬዝ|አይደለም|ጥበቃ|መጠለያ|ህግ|ህክምና|እርዳታ|አደጋ|ፖሊስ|ስነልቦና|gargaarsa|seera|yaala|dahoo|nagaa|balaa|poolisii)/i;
+  // Check strict safety words excluding broad politics false trigger: split clean check
+  const strictSafetyRe =
+    /(tsema|sos|991|7755|safe|safety|shelter|abuse|violen|assault|rape|harass|stalk|danger|threat|legal|lawyer|hospital|clinic|medic|counsel|psych|trauma|emergenc|protect|awsad|ewla|gandhi|amanuel|setaweet|ጥበቃ|መጠለያ|ህግ|ህክምና|እርዳታ|አደጋ|ፖሊስ|ስነልቦና|gargaarsa|seera|yaala|dahoo|nagaa|balaa|poolisii)/i;
+  if (strictSafetyRe.test(q)) return false;
+
+  const offTopicRe =
+    /(president\s+of|prime\s+minister|capital\s+of|world\s+cup|football|soccer|basketball|movie|celebrity|actor|actress|singer|recipe|cook|weather|stock\s+price|bitcoin|crypto|javascript|python\s+code|write\s+(?:a\s+)?code|solve\s+this\s+math|algebra|calculus|chemistry|physics\s+homework|who\s+is\s+the\s+(?:president|king|queen|ceo|richest)|what\s+is\s+the\s+president|prrsdent|presdent|america|usa\s+president|united\s+states|donald\s+trump|joe\s+biden|elon\s+musk|ፕሬዝዳንት|አሜሪካ|ፕሬዝደንት|እግር\s*ኳስ|pirezidaant|ameerikaa|kubbaa)/i;
+  void safetyContextRe;
+  return offTopicRe.test(q);
+}
+
 export interface TrustedContact {
   id: string;
   name: string;
@@ -34,7 +51,7 @@ export const OFFLINE_VERIFIED_RESOURCES: SupportResource[] = [
       'Food, clothing, and basic necessities',
       'Psychosocial counseling',
     ],
-    sourceOfInfo: 'AWSAD Official Program Directory & Kelela Partner Registry',
+    sourceOfInfo: 'AWSAD Official Program Directory & Tsema Partner Registry',
     lastVerifiedDate: '2026-11-15',
     verified: true,
     updatedAt: '2026-11-15T00:00:00.000Z',
@@ -95,7 +112,7 @@ export const OFFLINE_VERIFIED_RESOURCES: SupportResource[] = [
     id: 'res-setaweet-social',
     organizationName: 'Setaweet & Community Recovery Network',
     category: 'social',
-    contactInfo: 'Verified counseling & community support intake via Kelela',
+    contactInfo: 'Verified counseling & community support intake via Tsema',
     location: 'Yeka & Bole, Addis Ababa',
     confidentialLocation: false,
     eligibility: 'Women and young women seeking peer support, education, or job referrals.',
@@ -355,7 +372,7 @@ export function buildEmergencySmsText(
 ): string {
   const link = `https://maps.google.com/?q=${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}`;
   const extra = message?.trim() ? ` | Msg: ${message.trim().slice(0, 120)}` : '';
-  return `KELELA ALERT: I need urgent help. Location: ${link}${extra}`;
+  return `TSEMA ALERT: I need urgent help. Location: ${link}${extra}`;
 }
 
 export function buildEmergencySmsUri(
@@ -380,6 +397,21 @@ export function buildOfflineAssistantReply(
   recommendedResources: SupportResource[];
   groundingNote: string;
 } {
+  if (isObviousOutOfTopicQuery(query)) {
+    const refusal =
+      lang === 'am'
+        ? 'እኔ የትሰማ (ድምጿ ይሰማ) የድጋፍ ረዳት ነኝ፤ መመለስ የምችለው ስለ ግል ደህንነት፣ የአደጋ ጊዜ እርዳታ፣ መጠለያ፣ ህክምና እና የህግ ድጋፍ ብቻ ነው።'
+        : lang === 'om'
+        ? "Ani gargaaraa Tsema (Sagaleen Ishee Haa Dhaga'amu) ti; waan waa'ee nageenya dhuunfaa, balaa hatattamaa, dahoo, yaala fi gargaarsa seeraa qofa irratti deebisa."
+        : "I'm Tsema's support assistant (Let Her Be Heard). I only help with personal safety, emergency SOS, safe shelter, medical care, legal aid, and survivor support — not unrelated general topics.";
+    return {
+      reply: refusal,
+      crisisLevel: 'none',
+      recommendedResources: [],
+      groundingNote: 'Tsema AI stays strictly on survivor safety & protection topics.',
+    };
+  }
+
   const all = getOfflineResources();
   const isImmediate = IMMEDIATE_DANGER_RE.test(query);
 

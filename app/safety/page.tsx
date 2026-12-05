@@ -16,6 +16,7 @@ import {
 import { RiWomenLine } from 'react-icons/ri';
 import { useUserStore } from '@/utils/userStore';
 import { getSafeRoute } from '@/services/routing';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // ✅ Dynamically import the map with SSR disabled
 const SafePathMap = dynamic(() => import('../components/SafePathMap'), {
@@ -119,6 +120,7 @@ function SafetyBot({ location, isPremium }: { location?: { lat: number; lng: num
 
 // === Main Page Component ===
 export default function SafePathPage() {
+  const { t } = useLanguage();
   const { user } = useUserStore();
   const [heatmapData, setHeatmapData] = useState<HeatmapPoint[]>([]);
   const [riskData, setRiskData] = useState<RiskData | null>(null);
@@ -171,9 +173,9 @@ export default function SafePathPage() {
       <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
         <div className="text-center max-w-md p-6">
           <FaShieldAlt className="w-16 h-16 mx-auto mb-4 text-yellow-400" />
-          <h1 className="text-2xl font-bold mb-2">Premium Feature</h1>
-          <p className="mb-4 text-gray-300">Upgrade to premium to access Safe Path with AI risk analysis, real-time routing, and Safety Sister chat.</p>
-          <button className="bg-yellow-500 hover:bg-yellow-400 text-black px-6 py-3 rounded-xl font-semibold transition-colors">Upgrade for 99 ETB/month</button>
+          <h1 className="text-2xl font-bold mb-2">{t('safety_page.premium_title')}</h1>
+          <p className="mb-4 text-gray-300">{t('safety_page.premium_desc')}</p>
+          <button className="bg-yellow-500 hover:bg-yellow-400 text-black px-6 py-3 rounded-xl font-semibold transition-colors">{t('safety_page.upgrade_btn')}</button>
         </div>
       </div>
     );
@@ -235,10 +237,10 @@ export default function SafePathPage() {
           animate={{ opacity: 1, y: 0 }}
         >
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black bg-gradient-to-r from-purple-400 via-fuchsia-500 to-indigo-600 bg-clip-text text-transparent mb-4 drop-shadow-2xl">
-            Safe Path Planner
+            {t('safety_page.title')}
           </h1>
           <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
-            Plan your route avoiding high-risk areas. Click map to set start & destination.
+            {t('safety_page.subtitle')}
           </p>
         </motion.div>
 
@@ -251,7 +253,7 @@ export default function SafePathPage() {
             transition={{ delay: 0.2 }}
           >
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <FaRoute className="text-purple-400" /> Route Controls
+              <FaRoute className="text-purple-400" /> {t('safety_page.controls_title')}
             </h2>
 
             <div className="space-y-3">
@@ -261,8 +263,8 @@ export default function SafePathPage() {
                   selectionMode === 'start' ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-200 hover:bg-gray-700'
                 }`}
               >
-                <span className="flex items-center gap-2"><FaMapMarkerAlt className="text-green-400" /> Set Start Point</span>
-                {startPoint && <span className="text-xs text-green-400 font-mono">Set</span>}
+                <span className="flex items-center gap-2"><FaMapMarkerAlt className="text-green-400" /> {t('safety_page.set_start')}</span>
+                {startPoint && <span className="text-xs text-green-400 font-mono">{t('safety_page.point_set')}</span>}
               </button>
 
               <button
@@ -271,8 +273,8 @@ export default function SafePathPage() {
                   selectionMode === 'end' ? 'bg-purple-600 text-white' : 'bg-gray-800 text-gray-200 hover:bg-gray-700'
                 }`}
               >
-                <span className="flex items-center gap-2"><FaMapMarkerAlt className="text-red-400" /> Set Destination</span>
-                {endPoint && <span className="text-xs text-red-400 font-mono">Set</span>}
+                <span className="flex items-center gap-2"><FaMapMarkerAlt className="text-red-400" /> {t('safety_page.set_end')}</span>
+                {endPoint && <span className="text-xs text-red-400 font-mono">{t('safety_page.point_set')}</span>}
               </button>
             </div>
 
@@ -283,13 +285,13 @@ export default function SafePathPage() {
                 className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-50 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg"
               >
                 {pathLoading ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <FaRoute />}
-                Calculate Path
+                {t('safety_page.calculate')}
               </button>
 
               <button
                 onClick={resetPath}
                 className="bg-gray-800 hover:bg-gray-700 text-gray-300 p-3 rounded-xl transition-colors"
-                title="Reset Route"
+                title={t('safety_page.reset_title')}
               >
                 <FaRedo />
               </button>
@@ -298,9 +300,9 @@ export default function SafePathPage() {
             {riskData && (
               <div className="p-4 bg-gray-900/60 rounded-2xl border border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-400">Selected Point Risk:</span>
+                  <span className="text-sm text-gray-400">{t('safety_page.risk_label')}</span>
                   <span className={`px-2.5 py-1 rounded-lg text-xs font-bold text-white ${getRiskColor(riskData.risk)}`}>
-                    Score: {riskData.risk}/5
+                    {t('safety_page.score_label')} {riskData.risk}/5
                   </span>
                 </div>
                 {riskData.aiReason && (
@@ -340,10 +342,10 @@ export default function SafePathPage() {
               >
                 <div className="flex items-center gap-3 mb-1">
                   <FaShieldAlt className="text-green-400" />
-                  <h4 className="font-bold">Safe Route Found!</h4>
+                  <h4 className="font-bold">{t('safety_page.route_found')}</h4>
                 </div>
                 <p className="text-sm text-gray-300">
-                  This path avoids high-risk zones (risk ≥ 4). Total waypoints evaluated: {safePath.length}
+                  {t('safety_page.route_found_desc')} {safePath.length}
                 </p>
               </motion.div>
             )}

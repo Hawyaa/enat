@@ -15,10 +15,12 @@ import {
   ResourceCategory,
   SupportResource,
 } from '@/lib/resourceTypes';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const CATEGORIES = Object.keys(RESOURCE_CATEGORY_LABELS) as ResourceCategory[];
 
 export default function ResourceManager() {
+  const { t } = useLanguage();
   const [resources, setResources] = useState<SupportResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
@@ -190,7 +192,7 @@ export default function ResourceManager() {
             type="text"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search by name, city, or type..."
+            placeholder={t('resource_mgr.search_ph')}
             className="w-full pl-9 pr-3 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900 focus:outline-none focus:border-purple-500"
           />
         </div>
@@ -202,7 +204,7 @@ export default function ResourceManager() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold shadow-sm hover:opacity-95 shrink-0"
           >
             <FaPlus className="w-3 h-3" />
-            <span>Add Service</span>
+            <span>{t('resource_mgr.add_service')}</span>
           </button>
         )}
       </div>
@@ -215,7 +217,7 @@ export default function ResourceManager() {
         >
           <div className="flex items-center justify-between border-b border-purple-100 pb-2">
             <h2 className="text-base font-bold text-gray-900">
-              {editingId ? 'Edit Service' : 'Add a New Service'}
+              {editingId ? t('resource_mgr.edit_service') : t('resource_mgr.add_new_service')}
             </h2>
             <button
               type="button"
@@ -223,7 +225,7 @@ export default function ResourceManager() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-gray-800"
             >
               <FaTimes className="w-3 h-3" />
-              <span>Close</span>
+              <span>{t('resource_mgr.close')}</span>
             </button>
           </div>
 
@@ -233,7 +235,7 @@ export default function ResourceManager() {
               required
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
-              placeholder="Organization name"
+              placeholder={t('resource_mgr.org_name_ph')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
             />
             <select
@@ -244,7 +246,7 @@ export default function ResourceManager() {
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {RESOURCE_CATEGORY_LABELS[cat]}
+                  {t(`resources_page.cat_${cat}`)}
                 </option>
               ))}
             </select>
@@ -253,7 +255,7 @@ export default function ResourceManager() {
               required
               value={contactInfo}
               onChange={(e) => setContactInfo(e.target.value)}
-              placeholder="Phone number or how to contact"
+              placeholder={t('resource_mgr.contact_ph')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
             />
             <input
@@ -261,14 +263,14 @@ export default function ResourceManager() {
               required
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="City or area"
+              placeholder={t('resource_mgr.location_ph')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
             />
             <input
               type="text"
               value={eligibility}
               onChange={(e) => setEligibility(e.target.value)}
-              placeholder="Who can use this? (optional)"
+              placeholder={t('resource_mgr.eligibility_ph')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
             />
             <input
@@ -276,7 +278,7 @@ export default function ResourceManager() {
               required
               value={sourceOfInfo}
               onChange={(e) => setSourceOfInfo(e.target.value)}
-              placeholder="Where was this verified? (e.g. Official website)"
+              placeholder={t('resource_mgr.source_ph')}
               className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
             />
           </div>
@@ -285,7 +287,7 @@ export default function ResourceManager() {
             type="text"
             value={servicesText}
             onChange={(e) => setServicesText(e.target.value)}
-            placeholder="Services offered (e.g. Safe housing, Legal aid, Counseling)"
+            placeholder={t('resource_mgr.services_ph')}
             className="px-3.5 py-2 rounded-xl bg-purple-50/40 border border-purple-200 text-xs text-gray-900"
           />
 
@@ -298,7 +300,7 @@ export default function ResourceManager() {
                   onChange={(e) => setConfidentialLocation(e.target.checked)}
                   className="rounded text-purple-600"
                 />
-                <span>Hide exact address (for shelters)</span>
+                <span>{t('resource_mgr.hide_address')}</span>
               </label>
               <label className="inline-flex items-center gap-2 cursor-pointer">
                 <input
@@ -307,7 +309,7 @@ export default function ResourceManager() {
                   onChange={(e) => setVerified(e.target.checked)}
                   className="rounded text-emerald-600"
                 />
-                <span>Verified (show to users &amp; AI)</span>
+                <span>{t('resource_mgr.verified_chk')}</span>
               </label>
             </div>
 
@@ -316,7 +318,7 @@ export default function ResourceManager() {
               disabled={saving}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold shadow-sm hover:opacity-95 disabled:opacity-60"
             >
-              {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Save Service'}
+              {saving ? t('resource_mgr.saving') : editingId ? t('resource_mgr.save_changes') : t('resource_mgr.save_service')}
             </button>
           </div>
         </form>
@@ -326,18 +328,18 @@ export default function ResourceManager() {
       <div className="bg-white rounded-3xl p-5 border border-purple-100 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-gray-900">
-            All Services ({filtered.length})
+            {t('resource_mgr.all_services')} ({filtered.length})
           </h2>
           <span className="text-[11px] text-gray-500">
-            Verified services appear publicly and in the AI assistant
+            {t('resource_mgr.verified_note')}
           </span>
         </div>
 
         {loading ? (
-          <p className="text-xs text-gray-500 py-4 text-center">Loading...</p>
+          <p className="text-xs text-gray-500 py-4 text-center">{t('common.loading')}</p>
         ) : filtered.length === 0 ? (
           <p className="text-xs text-gray-500 py-4 text-center">
-            No matching services found.
+            {t('resource_mgr.no_matches')}
           </p>
         ) : (
           <div className="space-y-3">
@@ -349,7 +351,7 @@ export default function ResourceManager() {
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-bold uppercase text-purple-700">
-                      {RESOURCE_CATEGORY_LABELS[r.category]}
+                      {t(`resources_page.cat_${r.category}`)}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -358,7 +360,7 @@ export default function ResourceManager() {
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {r.verified ? 'Verified' : 'Hidden'}
+                      {r.verified ? t('resource_mgr.verified') : t('resource_mgr.hidden')}
                     </span>
                   </div>
 
@@ -387,7 +389,7 @@ export default function ResourceManager() {
                     }`}
                   >
                     <FaCheckCircle className="w-3 h-3" />
-                    <span>{r.verified ? 'Hide' : 'Verify'}</span>
+                    <span>{r.verified ? t('resource_mgr.hide_btn') : t('resource_mgr.verify_btn')}</span>
                   </button>
                   <button
                     type="button"
@@ -395,7 +397,7 @@ export default function ResourceManager() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-800 hover:bg-purple-50"
                   >
                     <FaEdit className="w-3 h-3" />
-                    <span>Edit</span>
+                    <span>{t('resource_mgr.edit_btn')}</span>
                   </button>
                   <button
                     type="button"
@@ -403,7 +405,7 @@ export default function ResourceManager() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-50"
                   >
                     <FaTrash className="w-3 h-3" />
-                    <span>Delete</span>
+                    <span>{t('resource_mgr.delete_btn')}</span>
                   </button>
                 </div>
               </div>

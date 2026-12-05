@@ -29,6 +29,7 @@ export interface ConversationTurn {
 
 export interface AnalyzedIntent {
   detectedLanguage: AssistantLang;
+  isOutOfScope: boolean;
   needsClarification: boolean;
   clarificationFocus: string;
   mainConcern: string;
@@ -107,6 +108,7 @@ function validateAnalyzedIntent(
       : 'none';
 
   const needsClarification = Boolean(raw.needsClarification);
+  const isOutOfScope = Boolean(raw.isOutOfScope);
   const mentionedLocation =
     typeof raw.mentionedLocation === 'string' && raw.mentionedLocation.trim().length >= 2
       ? raw.mentionedLocation.trim().slice(0, 80)
@@ -114,6 +116,7 @@ function validateAnalyzedIntent(
 
   return {
     detectedLanguage,
+    isOutOfScope,
     needsClarification,
     clarificationFocus:
       typeof raw.clarificationFocus === 'string'
@@ -150,10 +153,14 @@ export async function analyzeSurvivorIntent(
   const lastUser = [...recent].reverse().find((t) => t.role === 'user')?.content || '';
   const fallbackLang = detectScriptHint(lastUser, selectedLang);
 
-  const analyzerPrompt = `You analyze messages for Kelela, a compassionate survivor support assistant in Ethiopia supporting English (en), Amharic (am), and Afaan Oromo (om).
+  const analyzerPrompt = `You analyze messages for Tsema ("Let Her Be Heard"), a compassionate survivor support assistant in Ethiopia supporting English (en), Amharic (am), and Afaan Oromo (om).
 Read the FULL conversation so far and determine what the survivor actually means BEFORE responding.
 
 RULES:
+0. STRICT DOMAIN / TOPIC SCOPE CHECK ("isOutOfScope"):
+   - Tsema ONLY covers: survivor safety, domestic/gender-based violence, abuse, harassment, stalking, emotional distress/trauma, safe shelter, emergency SOS/police (991/7755), medical/72h forensic care, legal aid/protection orders, counseling, social recovery, and how to use Tsema.
+   - If the user asks an UNRELATED / OFF-TOPIC question — such as politics or world leaders ("who is the president of america", prime ministers, elections), general trivia, celebrities, sports, weather, recipes, math homework, coding/programming, history facts unrelated to Ethiopian survivor rights — set "isOutOfScope": true!
+   - Never treat greetings ("hi", "hello", "selam", "akkam"), emotional check-ins ("I don't feel okay"), safety questions, or Tsema questions as out-of-scope ("isOutOfScope": false).
 1. Understand context across turns:
    - Example: If Turn 1 was "I need psychological help" and Turn 2 is "Where can I find someone?", the intent is service_connection for "emotional" support ("psychological counseling services"), NOT clarification.
    - Understand short messages, incomplete sentences, typos ("tonite", "laywer", "psyc"), informal wording, indirect hints, voice transcription typos, and multi-need messages.
@@ -173,6 +180,7 @@ Selected UI language fallback: ${selectedLang}.
 Return strictly valid JSON:
 {
   "detectedLanguage": "en" | "am" | "om",
+  "isOutOfScope": boolean,
   "needsClarification": boolean,
   "clarificationFocus": string,
   "mainConcern": string,

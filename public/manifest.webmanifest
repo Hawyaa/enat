@@ -1,7 +1,7 @@
 {
-  "name": "Kelela - Safe Survivor Support",
-  "short_name": "Kelela",
-  "description": "Private, multilingual survivor support with offline access to emergency hotlines and verified resources.",
+  "name": "Tsema — Let Her Be Heard",
+  "short_name": "Tsema",
+  "description": "Let her be heard — private, multilingual survivor support with offline access to emergency hotlines and verified resources.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

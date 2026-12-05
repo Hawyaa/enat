@@ -27,6 +27,7 @@ import {
   WrittenInterview,
 } from '@/lib/caseTypes';
 import CaseInterviewsOrgPanel from '@/app/components/CaseInterviewsOrgPanel';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 type OrgTab = 'summary' | 'chat' | 'written' | 'scheduled';
 
@@ -65,6 +66,7 @@ const CONTACT_LABELS: Record<ContactMethod, string> = {
 };
 
 export default function OrganizationPortalPage() {
+  const { t } = useLanguage();
   const [authChecked, setAuthChecked] = useState(false);
   const [activeOrg, setActiveOrg] = useState<VerifiedOrganization | null>(null);
 
@@ -253,17 +255,17 @@ export default function OrganizationPortalPage() {
             <FaLock className="w-5 h-5" />
           </span>
           <h1 className="text-xl font-bold text-gray-900">
-            Organization Login Required
+            {t('org_portal_extra.login_required_title')}
           </h1>
           <p className="text-sm text-gray-600">
-            Please sign in as a verified organization to view and reply to cases.
+            {t('org_portal_extra.login_required_desc')}
           </p>
           <Link
             href="/org-login"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-sm font-bold shadow-md hover:opacity-95"
           >
             <FaSignInAlt className="w-4 h-4" />
-            <span>Sign In</span>
+            <span>{t('org_portal_extra.sign_in')}</span>
           </Link>
         </div>
       </div>
@@ -297,18 +299,21 @@ export default function OrganizationPortalPage() {
                 {activeOrg.verified ? (
                   <>
                     <FaCheckCircle className="w-3 h-3" />
-                    <span>Verified</span>
+                    <span>{t('org_portal_extra.verified_badge')}</span>
                   </>
                 ) : (
                   <>
                     <FaLock className="w-3 h-3" />
-                    <span>Unverified</span>
+                    <span>{t('org_portal_extra.unverified_badge')}</span>
                   </>
                 )}
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
-              {cases.length} active case{cases.length === 1 ? '' : 's'}
+              {cases.length}{' '}
+              {cases.length === 1
+                ? t('org_portal_extra.active_cases_one')
+                : t('org_portal_extra.active_cases_many')}
             </p>
           </div>
 
@@ -317,12 +322,12 @@ export default function OrganizationPortalPage() {
               <select
                 value={selectedCode}
                 onChange={(e) => setSelectedCode(e.target.value)}
-                aria-label="Choose a case"
+                aria-label={t('org_portal_extra.choose_case')}
                 className="px-3.5 py-2 rounded-xl bg-purple-50 border border-purple-200 font-mono text-xs font-bold text-gray-900"
               >
                 {cases.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} · {c.urgency === 'urgent' ? 'Urgent' : 'Standard'}
+                    {c.code} · {c.urgency === 'urgent' ? t('org_portal_extra.urgent') : t('org_portal_extra.standard')}
                   </option>
                 ))}
               </select>
@@ -333,7 +338,7 @@ export default function OrganizationPortalPage() {
                 href="/admin/resources"
                 className="px-3.5 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold hover:bg-purple-200"
               >
-                Manage Resources
+                {t('org_portal.manage_resources')}
               </Link>
             )}
           </div>
@@ -344,30 +349,30 @@ export default function OrganizationPortalPage() {
           <section className="bg-white rounded-2xl p-8 border border-rose-200 shadow-sm text-center flex flex-col items-center gap-3">
             <FaLock className="w-6 h-6 text-rose-600" />
             <h2 className="text-base font-bold text-gray-900">
-              Verification Needed
+              {t('org_portal_extra.verification_needed')}
             </h2>
             <p className="text-xs text-gray-600 max-w-md">
-              {gateMessage} <strong>{activeOrg.name}</strong> must be verified before opening cases.
+              {gateMessage} <strong>{activeOrg.name}</strong>
             </p>
             <button
               type="button"
               onClick={() => handleVerifyOrg(activeOrg.id)}
               className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"
             >
-              Verify Organization
+              {t('org_portal_extra.verify_org_btn')}
             </button>
           </section>
         )}
 
         {verified && loading && (
           <div className="bg-white rounded-2xl p-8 border border-purple-100 text-center text-sm text-gray-500">
-            Loading your cases...
+            {t('org_portal_extra.loading_cases')}
           </div>
         )}
 
         {verified && !loading && !activeCase && (
           <div className="bg-white rounded-2xl p-8 border border-purple-100 text-center text-sm text-gray-600">
-            No cases right now. New matching cases will appear here automatically.
+            {t('org_portal_extra.no_cases')}
           </div>
         )}
 
@@ -389,13 +394,22 @@ export default function OrganizationPortalPage() {
                         : 'bg-emerald-100 text-emerald-800'
                     }`}
                   >
-                    {activeCase.urgency}
+                    {activeCase.urgency === 'urgent'
+                      ? t('report.urgency_urgent')
+                      : activeCase.urgency === 'rising'
+                      ? t('report.urgency_rising')
+                      : t('report.urgency_stable')}
                   </span>
                 </div>
                 <p className="text-xs text-gray-600 flex items-center gap-1.5">
                   <FaEyeSlash className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                   <span>
-                    {activeCase.identityLabel} · {CONTACT_LABELS[activeCase.contactMethod]}
+                    {activeCase.identityLabel} ·{' '}
+                    {activeCase.contactMethod === 'in_app_chat'
+                      ? t('org_portal_extra.contact_in_app')
+                      : activeCase.contactMethod === 'safe_call'
+                      ? t('org_portal_extra.contact_safe_call')
+                      : t('org_portal_extra.contact_visit')}
                     {activeCase.revealedContact ? ` (${activeCase.revealedContact})` : ''}
                   </span>
                 </p>
@@ -404,11 +418,11 @@ export default function OrganizationPortalPage() {
               <div className="flex flex-wrap items-center gap-2">
                 {activeCase.offer?.status === 'accepted' ? (
                   <span className="px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold">
-                    Reporter Connected
+                    {t('org_portal_extra.reporter_connected')}
                   </span>
                 ) : activeCase.offer?.status === 'offered' ? (
                   <span className="px-3.5 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-bold">
-                    Offer Sent (Waiting)
+                    {t('org_portal_extra.offer_sent_waiting')}
                   </span>
                 ) : (
                   <button
@@ -416,7 +430,7 @@ export default function OrganizationPortalPage() {
                     onClick={() => handleTriage('offer')}
                     className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold shadow-sm hover:opacity-95"
                   >
-                    Offer Help
+                    {t('org_portal_extra.offer_help_btn')}
                   </button>
                 )}
 
@@ -425,7 +439,7 @@ export default function OrganizationPortalPage() {
                   onClick={() => handleTriage('decline')}
                   className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-gray-600 text-xs font-bold hover:bg-rose-50 hover:text-rose-700"
                 >
-                  Decline
+                  {t('org_portal_extra.decline_btn')}
                 </button>
               </div>
             </section>
@@ -448,21 +462,21 @@ export default function OrganizationPortalPage() {
             >
               {(
                 [
-                  { id: 'summary', label: '1. Summary', icon: FaFileAlt },
+                  { id: 'summary', label: t('org_portal.tab_summary'), icon: FaFileAlt },
                   {
                     id: 'chat',
-                    label: `2. Chat${activeCase.messages.length ? ` (${activeCase.messages.length})` : ''}`,
+                    label: `${t('org_portal.tab_chat')}${activeCase.messages.length ? ` (${activeCase.messages.length})` : ''}`,
                     icon: FaComments,
                   },
                   {
                     id: 'written',
-                    label: `3. Written Q&A${writtenList.length ? ` (${writtenList.length})` : ''}`,
+                    label: `${t('org_portal.tab_qa')}${writtenList.length ? ` (${writtenList.length})` : ''}`,
                     icon: FaClipboardList,
                     badge: writtenReadyCount,
                   },
                   {
                     id: 'scheduled',
-                    label: `4. Meetings${scheduledList.length ? ` (${scheduledList.length})` : ''}`,
+                    label: `${t('org_portal.tab_meetings')}${scheduledList.length ? ` (${scheduledList.length})` : ''}`,
                     icon: FaCalendarAlt,
                     badge: scheduledConfirmedCount,
                   },
@@ -499,11 +513,12 @@ export default function OrganizationPortalPage() {
                 <div className="bg-white rounded-3xl p-5 border border-purple-200 shadow-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-base font-bold text-gray-900">
-                      What the Reporter Needs
+                      {t('org_portal_extra.what_reporter_needs')}
                     </h3>
                     <span className="text-xs font-semibold text-purple-800 bg-purple-50 px-3 py-1 rounded-full">
-                      {activeCase.evidenceCount} proof file
-                      {activeCase.evidenceCount === 1 ? '' : 's'}
+                      {activeCase.evidenceCount === 1
+                        ? t('org_portal_extra.proof_files_one')
+                        : `${activeCase.evidenceCount} ${t('org_portal_extra.proof_files_many')}`}
                     </span>
                   </div>
 
@@ -513,7 +528,7 @@ export default function OrganizationPortalPage() {
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-xs font-semibold text-gray-500 mr-1">
-                      Area &amp; support type:
+                      {t('org_portal_extra.area_support_type')}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-xs font-medium">
                       {activeCase.area}
@@ -521,9 +536,9 @@ export default function OrganizationPortalPage() {
                     {activeCase.matchingRoles.map((r) => (
                       <span
                         key={r}
-                        className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold capitalize"
+                        className="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold"
                       >
-                        {r}
+                        {t(`report.role_${r}`)}
                       </span>
                     ))}
                   </div>
@@ -531,7 +546,7 @@ export default function OrganizationPortalPage() {
                   {activeCase.suggestedQuestions.length > 0 && (
                     <div className="pt-3 border-t border-purple-100 space-y-2">
                       <span className="text-xs font-bold text-gray-700 block">
-                        Quick questions (click to send in Chat):
+                        {t('org_portal_extra.quick_questions')}
                       </span>
                       <div className="flex flex-col gap-2">
                         {activeCase.suggestedQuestions.map((q) => (
@@ -552,14 +567,14 @@ export default function OrganizationPortalPage() {
                 {/* Simple Progress Buttons */}
                 <div className="bg-white rounded-2xl p-5 border border-purple-100 shadow-sm flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-gray-700">
-                    Update case progress:
+                    {t('org_portal_extra.update_progress')}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {(
                       [
-                        { status: 'contact_made', label: 'Contacted' },
-                        { status: 'service_given', label: 'Help Given' },
-                        { status: 'closed', label: 'Close Case' },
+                        { status: 'contact_made', label: t('org_portal_extra.status_contacted') },
+                        { status: 'service_given', label: t('org_portal_extra.status_help_given') },
+                        { status: 'closed', label: t('org_portal_extra.status_close_case') },
                       ] as { status: CaseStatus; label: string }[]
                     ).map((btn) => (
                       <button
@@ -586,10 +601,10 @@ export default function OrganizationPortalPage() {
                 <div className="flex items-center justify-between border-b border-purple-100 pb-2">
                   <div>
                     <h3 className="text-base font-bold text-gray-900">
-                      Private Chat with Reporter
+                      {t('org_portal_extra.private_chat_title')}
                     </h3>
                     <p className="text-xs text-gray-500">
-                      Replies go straight to their private case page.
+                      {t('org_portal_extra.private_chat_subtitle')}
                     </p>
                   </div>
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -598,7 +613,7 @@ export default function OrganizationPortalPage() {
                 <div className="flex flex-col gap-2 min-h-[220px] max-h-[340px] overflow-y-auto p-3 rounded-2xl bg-purple-50/30 border border-purple-100">
                   {activeCase.messages.length === 0 ? (
                     <p className="text-xs text-gray-500 my-auto text-center">
-                      No messages yet. Write a calm, clear message below.
+                      {t('org_portal_extra.chat_empty')}
                     </p>
                   ) : (
                     activeCase.messages.map((m) => (
@@ -637,7 +652,7 @@ export default function OrganizationPortalPage() {
                     type="text"
                     value={chatText}
                     onChange={(e) => setChatText(e.target.value)}
-                    placeholder="Write a message..."
+                    placeholder={t('org_portal.chat_placeholder')}
                     className="flex-1 px-4 py-2.5 rounded-xl bg-purple-50/40 border border-purple-200 text-sm text-gray-900 focus:outline-none focus:border-purple-500"
                   />
                   <button
@@ -645,7 +660,7 @@ export default function OrganizationPortalPage() {
                     disabled={sending || !chatText.trim()}
                     className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold disabled:opacity-50"
                   >
-                    <span>Send</span>
+                    <span>{t('org_portal.send_btn')}</span>
                     <FaPaperPlane className="w-3 h-3" />
                   </button>
                 </form>
